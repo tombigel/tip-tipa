@@ -5,7 +5,7 @@ from itertools import product
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from variable import AXES, ALTS, b
+from variable import AXES, ALTS, SPARSE, b
 import pathops
 
 
@@ -38,15 +38,23 @@ def check():
                 assert not any(
                     n.endswith(".drop") for n in shape(font, text, loc, False)
                 )
+        old = hb.Font(hb.Face((b.OUT / "TipTipa-Wild.otf").read_bytes()))
+        for text in ["Crazy Drops", "טיפה משוגע", "CRAZY", "0123456789"]:
+            assert shape(font, text, {"DROP": 25}) == shape(old, text, {})
+        for text in ["Crazy Drops", "טיפה משוגע"]:
+            amounts = [
+                sum(n.endswith(".drop") for n in shape(font, text, {"DROP": d}))
+                for d in (0, 25, 50, 75, 100)
+            ]
+            print(text, amounts)
+            assert 0 == amounts[0] < amounts[1] < amounts[2] <= amounts[3] < amounts[4]
         print(path, "coverage and shaping passed")
-    for w, a, d in list(product([250, 400, 700], [0, 23, 40, 100], [0, 100])) + [
-        (325, 12, 35),
-        (250, 100, 78),
-        (250, 100, 85),
-        (700, 0, 95),
-        (565, 71, 80),
+    locations = list(product([250, 400, 700], [0, 50, 100], [0, 25, 50, 75, 100])) + [
         (400, 40, 60),
-    ]:
+        (325, 25, 35),
+        (565, 75, 92),
+    ]
+    for w, a, d in locations:
         inst = instantiateVariableFont(vf, dict(wght=w, WILD=a, DROP=d))
         glyf = inst["glyf"]
         gs = inst.getGlyphSet()
@@ -63,12 +71,26 @@ def check():
                 assert -730 <= g.yMin < g.yMax <= 1150, (w, a, d, name)
         for c in ALTS:
             n = inst.getBestCmap()[ord(c)]
-            assert count(n + ".drop") == count(n) + bool(d) + (d > 78), (w, a, d, n)
-            if d <= 78:
-                assert len(set(glyf[n + ".drop"].coordinates[-8:])) == 1
+            expected = (
+                int(d > 0)
+                + int(d > (60 if c in SPARSE else 76))
+                + int(c in "rRש7" and d > 85)
+            )
+            diff = count(n + ".drop") - count(n)
+            assert diff == expected, (w, a, d, n, diff, expected)
             if d == 0:
-                assert len(set(glyf[n + ".drop"].coordinates[-16:-8])) == 1
-    print("30 locations passed")
+                body = glyf[n]
+                idx = body.endPtsOfContours[-4] + 1
+                lengths = [
+                    body.coordinates[idx + 13 * i][1]
+                    - body.coordinates[idx + 13 * i + 7][1]
+                    for i in range(3)
+                ]
+                assert sum(length > 55 for length in lengths) == 1 + a // 50, (
+                    n,
+                    lengths,
+                )
+    print(len(locations), "locations passed")
 
 
 if __name__ == "__main__":

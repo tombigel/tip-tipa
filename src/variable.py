@@ -16,13 +16,17 @@ AXES = [
     ("WILD", 0, 40, 100, "Wildness"),
     ("DROP", 0, 60, 100, "Drops"),
 ]
-ALTS = "CEHLMOPRSTWacehmnorsw0247אטכמפשרת"
+from string import ascii_letters, digits
+from fontTools.varLib.models import VariationModel
+
+ALTS = ascii_letters + digits + "".join(map(chr, range(1488, 1515)))
+SPARSE = "CEHLMOPRSTWacehmnorsw0247אטכמפשרת"
 STYLES = [
     ("Regular", 400, 40, 60),
-    ("Clean", 400, 0, 0),
+    ("Gentle", 400, 0, 0),
     ("Melt", 400, 23, 40),
     ("Wild", 400, 100, 80),
-    ("Light", 250, 40, 60),
+    ("Splash", 400, 100, 100),
     ("Bold", 700, 40, 60),
 ]
 
@@ -114,163 +118,269 @@ def anchors_for(p, jets):
     return sorted(found, key=lambda a: a[2])
 
 
-def make(p, anchors, alt, advance, amount, bold_limit):
+def plan(p, anchors, c):
+    if not anchors:
+        return []
+    # Follow the underside of the ink. Prefer authored sites and use the
+    # widest remaining opening for narrow glyphs that had only two jets.
+    sites = []
+
+    def site(x, y, end):
+        while p.contains((x, y - 4)):
+            y -= 4
+        return (x, y, end)
+
+    for point in anchors:
+        sites.append(site(*point))
+    chosen = [sites[0]]
+    if c in ALTS:
+        l, bottom, r, top = p.bounds
+        for x in range(round(l) + 45, round(r) - 42, 14):
+            for y in range(round(bottom) + 45, round(top), 14):
+                if all(
+                    p.contains((x + i, y + j))
+                    for i, j in [(0, 0), (40, 0), (-40, 0), (0, 40), (0, -40)]
+                ):
+                    sites.append(site(x, y, y - 135))
+                    break
+    while len(chosen) < 3 and len(sites) > len(chosen):
+
+        def score(a):
+            gap = min(abs(a[0] - u) for u, v, z in chosen)
+            return (
+                min(gap, 210)
+                + (45 if a in sites[: len(anchors)] else 0)
+                - max(0, a[1] - 200) * 0.15
+            )
+
+        options = [a for a in sites if a not in chosen]
+        if not options:
+            break
+        chosen.append(max(options, key=score))
+    # On single stems, put the three tips on a small fan.
+    if (
+        c in ALTS
+        and len(chosen) == 3
+        and min(
+            abs(x - u) for i, (x, y, z) in enumerate(chosen) for u, v, t in chosen[:i]
+        )
+        < 66
+    ):
+        x, y, z = chosen[0]
+        l, _, r, _ = p.bounds
+        if r - l < 280:
+            x = round((l + r) / 2)
+            chosen = [(x, y, z), (x - 58, y, y - 97), (x + 58, y, y - 60)]
+    return chosen
+
+
+def make(p, anchors, alt, advance, amount, bold_limit, c):
     pen = TTGlyphPen(None)
     p.draw(Cu2QuPen(pen, 1))
     count = len(pen.points)
+    sites = plan(p, anchors, c)
+    seed = ord(c[0])
+    if c in ALTS:
+        assert len(sites) == 3, (c, sites)
 
-    # The first two streams retain a rounded regular silhouette. Secondary
-    # streams emerge only in the upper half of the wildness range.
-    def streams(w):
+    # Anchor each root well inside the stroke, including on a sloped join.
+    def root(x, edge, end):
+        options = (
+            (x + dx, edge + dy) for dy in range(48, 155, 8) for dx in range(-72, 73, 8)
+        )
+        valid = (
+            (u, v)
+            for u, v in options
+            if all(
+                p.contains((u + i, v + j))
+                for i, j in (
+                    (0, 0),
+                    (47, 0),
+                    (-47, 0),
+                    (0, 47),
+                    (0, -47),
+                    (32, 32),
+                    (-32, 32),
+                    (32, -32),
+                    (-32, -32),
+                )
+            )
+        )
+        return min(
+            valid,
+            key=lambda a: hypot(a[0] - x, a[1] - edge - 58),
+            default=(x, edge + 55),
+        )
+
+    roots = [root(*site) for site in sites]
+
+    def jets(w, k):
         result = []
-        for i, (x, y, end) in enumerate(anchors):
-            r = 53 if end <= -100 else 42
-            if w == 100:
-                tip = end - r
-            elif w == 23 and i == 0:
-                tip = y - 0.68 * (y - end + r)
-                r *= 0.69
-            elif w == 40 and (
-                i == 0
-                or (i == 1 and len(anchors) >= 4 and abs(x - anchors[0][0]) > 135)
-            ):
-                tip = y - 0.77 * (y - end + r)
-                r *= 0.89
+        for i, (x, edge, end) in enumerate(sites):
+            # Keep the upper shoulder embedded at every weight.
+            center, start = roots[i]
+            distance = min(
+                (abs(x - u) for j, (u, v, t) in enumerate(sites) if i != j), default=200
+            )
+            radius = min((48, 39, 32)[i] + (seed * 7 + 3 * i) % 10, distance * 0.395)
+            if i == 0:
+                length = (
+                    77
+                    + (seed * 13) % 57
+                    + w * 1.17
+                    + max(-20, min(32, (edge - end - 130) * 0.32))
+                )
+            elif i == 1:
+                length = (
+                    (w / 50) * (108 + (seed * 19) % 83 + 55) - 55
+                    if w < 50
+                    else 108 + (seed * 19) % 83 + (w - 50) * 0.48
+                )
             else:
-                tip = y - 8
-                r = 5
-            result.append(stream(x, y, tip, r))
+                length = (
+                    -48 if w <= 50 else -48 + (w - 50) / 50 * (135 + (seed * 17) % 73)
+                )
+            # Reserve room beneath long descenders for the largest droplets.
+            length = min(length, edge + 435)
+            active = min(1, max(0, (length + 48) / 125))
+            radius = (5 + (radius - 5) * active) * (1 + k * 0.12)
+            tip = start - 7 if length < 0 else edge - length
+            shape = stream(x, start, tip, radius)
+            for j, (u, v) in enumerate(shape):
+                taper = (0.45 if j in [0, 1, 2, 3, 11, 12] else 0.1) if k < 0 else 0.08
+                result.append(
+                    (
+                        round(
+                            x
+                            + (u - x) * (1 + taper * k)
+                            + (center - x)
+                            * (
+                                1
+                                - active
+                                * min(1, (start - v) / max(1, start - tip) * 1.6)
+                            )
+                        ),
+                        round(v - k * active * min(13, (start - v) * 0.1)),
+                    )
+                )
         return result
 
-    def bead(w, d):
-        jets = streams(w)
-        x, y = min(
-            [min(p.points, key=lambda pt: pt[1])] + [s[7] for s in jets],
-            key=lambda pt: pt[1],
-        )
-        # Keep the detached drop on a single plumb line throughout interpolation.
-        x = round(anchors[0][0] if anchors else x)
-        y = round(y)
-        side = 1 if x < advance / 2 else -1
-        main = droplet(x, y - 28 - round(0.55 * d), d * 0.69)
-        # Store a collapsed satellite until the last 22% of DROP.
-        satellite = droplet(x + side * 139, y - 47, 0)
-        return main + satellite
+    def origin(w, k):
+        x = sites[0][0] if sites else advance // 2
+        low = min([round(p.bounds[1]) - round(22 * k)] + [y for x, y in jets(w, k)])
+        return round(x), low
 
-    for pts in streams(40):
-        curve(pen, pts)
+    def beads(d, k):
+        side = 1 if origin(40, 0)[0] < advance / 2 else -1
+        size = 1 + 0.12 * k
+        r = (min(d, 25) * 1.72 + max(0, d - 25) * 0.17) * size
+        out = droplet(0, -39 - 0.36 * d, r)
+        onset = 60 if c in SPARSE else 76
+        t = max(0, (d - onset) / (100 - onset))
+        out += droplet(side * 126, -31 - 23 * t, 36 * size * t**0.7)
+        if c in "rRש7":
+            # A low, lobed splash under a few letters at the wettest end.
+            t = max(0, (d - 85) / 15) * size
+            out += [
+                (side * 147 + u * t, -241 + v * t)
+                for u, v in [
+                    (0, 9),
+                    (25, 46),
+                    (22, 10),
+                    (80, 25),
+                    (41, 0),
+                    (86, -19),
+                    (0, -18),
+                    (-76, -18),
+                    (-41, 0),
+                    (-72, 30),
+                    (-21, 11),
+                    (-28, 55),
+                ]
+            ]
+        return [(round(x), round(y)) for x, y in out]
+
+    def ornaments(w, d, k):
+        pts = jets(w, k)
+        if alt:
+            x, y = origin(w, k)
+            pts.extend((x + u, y + v) for u, v in beads(d, k))
+        return pts
+
+    default = ornaments(40, 60, 0)
+    for i in range(len(sites)):
+        curve(pen, default[13 * i : 13 * i + 13])
     if alt:
-        drops = bead(40, 60)
-        for pts in (drops[:8], drops[8:]):
+        tail = default[13 * len(sites) :]
+        for pts in (tail[:8], tail[8:16], tail[16:]):
+            if not pts:
+                continue
             pen.moveTo(pts[0])
-            for i in (1, 3, 5):
+            for i in range(1, len(pts) - 1, 2):
                 pen.qCurveTo(*pts[i : i + 2])
             pen.qCurveTo(pts[-1], pts[0])
             pen.closePath()
     glyph = pen.glyph()
     glyph.recalcBounds(None)
-    if anchors:
+    if sites:
         glyph.flags[0] |= flagOverlapSimple
     base = list(glyph.coordinates)
+    assert base[count:] == default
     variations = []
-
-    def delta(tag, side, coords, width=0):
-        assert len(base) == len(coords)
-        diff = [(round(x) - a, round(y) - b) for (x, y), (a, b) in zip(coords, base)]
-        if any(dx or dy for dx, dy in diff):
-            support = (0, 1, 1) if side > 0 else (-1, -1, 0)
-            variations.append(
-                TupleVariation(
-                    {tag: support}, diff + [(0, 0), (width, 0), (0, 0), (0, 0)]
-                )
-            )
-
     normals = normal_offsets(glyph)[:count]
+    # Independent WILD and DROP masters share a weight correction at each knot.
+    # Keeping the point order fixed lets the streams retract into the body.
+    if sites or alt:
+        samples = []
+        locations = []
+        knots = [(40, 60), (0, 60), (50, 60), (100, 60)]
+        if alt:
+            knots += [(40, d) for d in [0, 25, 75, 76, 85, 100]]
+        for k in [0, -1, 1]:
+            for w, d in knots:
+                locations.append(
+                    {
+                        tag: value
+                        for tag, value in [
+                            ("wght", k),
+                            ("WILD", (w - 40) / (40 if w < 40 else 60)),
+                            ("DROP", (d - 60) / (60 if d < 60 else 40)),
+                        ]
+                        if value
+                    }
+                )
+                samples.append(ornaments(w, d, k))
+        model = VariationModel(locations, axisOrder=["wght", "WILD", "DROP"])
+        deltas = []
+        for index, weights in enumerate(model.deltaWeights):
+            diff = [list(pt) for pt in samples[model.reverseMapping[index]]]
+            for other, scalar in weights.items():
+                for pt, (dx, dy) in zip(diff, deltas[other]):
+                    pt[0] -= scalar * dx
+                    pt[1] -= scalar * dy
+            deltas.append([(round(x), round(y)) for x, y in diff])
+        for support, delta in zip(model.supports[1:], deltas[1:]):
+            if any(x or y for x, y in delta):
+                variations.append(
+                    TupleVariation(support, [(0, 0)] * count + delta + [(0, 0)] * 4)
+                )
     for side, dist in [(-1, -30), (1, 22)]:
         dist = min(bold_limit, round(dist * amount))
         shift = round(dist * 0.78)
-        coords = [
-            (x + shift + dist * nx, y + dist * ny)
-            for (x, y), (nx, ny) in zip(base, normals)
+        if not dist:
+            continue
+        axes = {"wght": (-1, -1, 0) if side < 0 else (0, 1, 1)}
+        var = next((v for v in variations if v.axes == axes), None)
+        if var is None:
+            var = TupleVariation(axes, [(0, 0)] * (len(base) + 4))
+            variations.append(var)
+        var.coordinates[:count] = [
+            (shift + round(dist * nx), round(dist * ny)) for nx, ny in normals
         ]
-        for s in streams(40):
-            coords.extend((x + shift, y) for x, y in s)
-        if alt:
-            coords.extend((x + shift, y) for x, y in base[-16:])
-        delta("wght", side, coords, shift * 2)
-    for side, w, d in [(-1, 0, 0), (1, 100, 100)]:
-        coords = base[:count] + [pt for s in streams(w) for pt in s]
-        if alt:
-            coords += bead(w, 60)
-            delta("DROP", side, base[:-16] + bead(40, d))
-        delta("WILD", side, coords)
-    if anchors:
-        # A slim intermediate master gives Melt a visible narrow neck.
-        target = base[:count] + [pt for s in streams(23) for pt in s]
-        clean = base[:count] + [pt for s in streams(0) for pt in s]
-        if alt:
-            target += bead(23, 60)
-            clean += bead(0, 60)
-        residual = [
-            tuple(
-                round(t) - b - round((round(c) - b) * 17 / 40)
-                for t, b, c in zip(pt, origin, end)
-            )
-            for pt, origin, end in zip(target, base, clean)
+        var.coordinates[count:-4] = [
+            (x + shift, y) for x, y in var.coordinates[count:-4]
         ]
-        variations.append(
-            TupleVariation({"WILD": (-1, -17 / 40, 0)}, residual + [(0, 0)] * 4)
-        )
-    if alt:
-        # A smaller companion below the opposite shoulder, independent of WILD.
-        extra = (
-            [(0, 0)] * (len(base) - 8)
-            + [(round(x), round(y)) for x, y in droplet(0, 0, 37)]
-            + [(0, 0)] * 4
-        )
-        variations.append(TupleVariation({"DROP": (0.45, 1, 1)}, extra))
-    if anchors:
-        # Narrow the shoulder and neck on the light master while keeping a round tip.
-        # Apply the same taper to each WILD delta to preserve retracted streams.
-        taper = (
-            0.33,
-            0.33,
-            0.38,
-            0.46,
-            0.80,
-            0.85,
-            0.85,
-            1,
-            0.85,
-            0.85,
-            0.80,
-            0.46,
-            0.38,
-        )
-
-        def sharpen(points):
-            correction = [(0, 0)] * (len(base) + 4)
-            for index in range(len(anchors)):
-                first = count + 13 * index
-                center = points[first + 7][0]
-                for j, factor in enumerate(taper):
-                    correction[first + j] = (
-                        round((center - points[first + j][0]) * (1 - factor)),
-                        0,
-                    )
-            return correction
-
-        light = {"wght": (-1, -1, 0)}
-        weight = next(v for v in variations if v.axes == light)
-        weight.coordinates = [
-            (dx + sx, dy)
-            for (dx, dy), (sx, _) in zip(weight.coordinates, sharpen(base))
-        ]
-        for var in list(variations):
-            if set(var.axes) == {"WILD"}:
-                variations.append(
-                    TupleVariation({**light, **var.axes}, sharpen(var.coordinates))
-                )
+        var.coordinates[-3] = (shift * 2, 0)
     return glyph, variations, (advance, getattr(glyph, "xMin", 0))
 
 
@@ -319,6 +429,7 @@ def build():
                 advance,
                 amount,
                 {"s": 9, "e": 12}.get(base, 22),
+                base,
             )
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
@@ -382,41 +493,44 @@ def build():
                 AXES,
                 [
                     ["Light", "Regular", "Bold"],
-                    ["Clean", "Regular", "Wild"],
-                    ["No Drops", "Regular", "Large Drops"],
+                    ["Gentle", "Regular", "Wild"],
+                    ["No Drops", "Regular", "Splash"],
                 ],
             )
         ]
     )
     fb.setupGvar(variations)
-    b.features(fb.font, cm, ALTS, "Wild")
-    # At DROP=0, bypass alternate glyphs entirely for vector export.
+    b.features(fb.font, cm, ALTS, "Wild", sparse=SPARSE)
     table = fb.font["GSUB"].table
     table.Version = 0x00010001
-    records = [
-        featureVars.buildFeatureTableSubstitutionRecord(i, [])
-        for i, record in enumerate(table.FeatureList.FeatureRecord)
-        if record.FeatureTag == "calt"
+    entries = [
+        (i, r.Feature)
+        for i, r in enumerate(table.FeatureList.FeatureRecord)
+        if r.FeatureTag == "calt"
     ]
-    condition = featureVars.buildConditionTable(2, -1, -1)
-    table.FeatureVariations = featureVars.buildFeatureVariations(
-        [featureVars.buildFeatureVariationRecord([condition], records)]
-    )
+    rules = []
+    for lo, hi, n in [(-1, -1, 0), (-1, -0.34, 1), (0.625, 1, 3)]:
+        records = []
+        for i, feature in entries:
+            assert len(feature.LookupListIndex) == 3
+            records.append(
+                featureVars.buildFeatureTableSubstitutionRecord(
+                    i, feature.LookupListIndex[:n]
+                )
+            )
+        rules.append(
+            featureVars.buildFeatureVariationRecord(
+                [featureVars.buildConditionTable(2, lo, hi)], records
+            )
+        )
+    for _, feature in entries:
+        feature.LookupListIndex = feature.LookupListIndex[:2]
+        feature.LookupCount = 2
+    table.FeatureVariations = featureVars.buildFeatureVariations(rules)
     fb.save(b.OUT / "TipTipa-VF.ttf")
-    fb.font.flavor = "woff2"
-    # At DROP=0, bypass alternate glyphs entirely for vector export.
-    table = fb.font["GSUB"].table
-    table.Version = 0x00010001
-    records = [
-        featureVars.buildFeatureTableSubstitutionRecord(i, [])
-        for i, record in enumerate(table.FeatureList.FeatureRecord)
-        if record.FeatureTag == "calt"
-    ]
-    condition = featureVars.buildConditionTable(2, -1, -1)
-    table.FeatureVariations = featureVars.buildFeatureVariations(
-        [featureVars.buildFeatureVariationRecord([condition], records)]
-    )
-    fb.save(b.OUT / "docs/TipTipa-VF.woff2")
+    web = b.TTFont(b.OUT / "TipTipa-VF.ttf")
+    web.flavor = "woff2"
+    web.save(b.OUT / "docs/TipTipa-VF.woff2")
     with ZipFile(b.OUT / "docs/Tip-Tipa-Variable.zip", "w", ZIP_DEFLATED) as archive:
         for file in [
             "TipTipa-VF.ttf",

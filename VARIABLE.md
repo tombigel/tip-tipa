@@ -6,11 +6,11 @@ Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variab
 
 | Axis | Range | Default | Effect |
 | --- | --- | --- | --- |
-| WILD | 0–100 | 40 | Attached drips grow from clean outlines to multiple streams. |
-| DROP | 0–100 | 60 | Detached drops grow and fall farther below selected letters. Above 78 a smaller companion drop emerges. Zero suppresses them. |
-| wght | 250–700 | 400 | Stroke thickness and spacing. |
+| WILD | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on core letters and digits. |
+| DROP | 0–100 | 60 | Zero suppresses detached drops. At 25 the original Wild pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
+| wght | 250–700 | 400 | Stroke thickness and spacing, with matching drip and droplet sizes. |
 
-Try CRAZY and טיפה משוגע with contextual alternates enabled. The same 33 glyphs can receive detached drops. Frequency depends on the text and the calt feature. Apps that disable calt will show no detached drops. Dots, punctuation and accents can still be separate parts.
+Try CRAZY and טיפה משוגע with contextual alternates enabled. The original 33 alternates expand to 89 across Latin, Hebrew and digits at higher settings. Frequency depends on the text and the calt feature. Apps that disable calt will show no detached drops. Dots, punctuation and accents can still be separate parts.
 
 ```css
 @font-face {

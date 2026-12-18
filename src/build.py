@@ -354,24 +354,48 @@ def extend(g):
     )
 
 
-def features(f, cm, alts, style):
+def features(f, cm, alts, style, sparse=None):
     def names(chars):
         return " ".join(cm[ord(c)] for c in chars)
 
     plain = [n for c, n in cm.items() if chr(c).isalnum()]
     gap = {"Regular": 4, "Melt": 3, "Wild": 2}[style]
     ignore = ", ".join("@drops " + ("@plain " * i) + "@selected'" for i in range(gap))
+    selected = sparse or alts
+
+    def alternates(chars):
+        return " ".join(cm[ord(c)] + ".drop" for c in chars)
+
     fea = f"""languagesystem DFLT dflt;
  languagesystem latn dflt;
  languagesystem hebr dflt;
- @plain = {'['+' '.join(plain)+']'};
- @selected = [{names(alts)}];
- @drops = [{' '.join(cm[ord(c)]+'.drop' for c in alts)}];
+ @plain = [{' '.join(plain)}];
+ @selected = [{names(selected)}];
+ @drops = [{alternates(selected)}];
+ """
+    if sparse:
+        fea += f"@more = [{names(alts)}]; @allDrops = [{alternates(alts)}];"
+    fea += f"""
  feature calt {{
+ lookup Sparse {{
  ignore sub {ignore};
  sub @plain @selected' @plain {'@plain' if style!='Wild' else ''} by @drops;
- }} calt;
+ }} Sparse;
  """
+    if sparse:
+        # Run Wild's original lookup before filling gaps at higher densities.
+        fea += """
+        lookup Medium {
+          sub @drops @plain @more' by @allDrops;
+          sub @more' @plain @drops by @allDrops;
+          sub @plain @more' @plain by @allDrops;
+        } Medium;
+        lookup Dense {
+          sub @more' @allDrops by @allDrops;
+          sub @more' @plain by @allDrops;
+        } Dense;
+        """
+    fea += "} calt;\n"
 
     # Include contextual alternates in kerning classes.
     def kernclass(chars):

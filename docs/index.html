@@ -6,9 +6,9 @@
 <title>Tip Tipa · טיפ טיפה — Tom Bigelajzen</title>
 <meta name="description" content="Preview and download Tip Tipa, a dripping display typeface for Latin and Hebrew in Regular, Melt and Wild.">
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-Regular.woff2);font-display:swap}
-@font-face{font-family:Melt;src:url(TipTipa-Melt.woff2);font-display:swap}
-@font-face{font-family:Wild;src:url(TipTipa-Wild.woff2);font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-Regular.woff2?v=1.002);font-display:swap}
+@font-face{font-family:Melt;src:url(TipTipa-Melt.woff2?v=1.002);font-display:swap}
+@font-face{font-family:Wild;src:url(TipTipa-Wild.woff2?v=1.002);font-display:swap}
 *{box-sizing:border-box}
 body{background:#241733;color:#fff6e3;margin:0 auto;width:min(89%,54rem);font:1rem/1.5 system-ui,sans-serif}
 header,footer,nav,section,h1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
@@ -24,7 +24,7 @@ nav{justify-content:center;gap:.6rem 1.75rem;margin:.65rem 0 1.65rem}
 section,footer,h1{border-top:1px solid #fff6e350}
 
 h2{font:600 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0}
-p{margin:0;font:normal min(5.65vw,3.4rem)/1.7 Tip,sans-serif;font-feature-settings:"calt";
+p{margin:0;font:normal min(5.65vw,3.4rem)/1.7 Tip,sans-serif;font-kerning:normal;font-feature-settings:"kern" 1,"calt" 1;
   width:48%;min-height:1.7em;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;border-radius:.15em}
 p:hover{background:#fff6e30a}
 p:focus{outline:2px solid currentColor;outline-offset:3px;background:#fff6e310}
@@ -46,7 +46,7 @@ section:last-of-type p{font-family:Wild,sans-serif}
 </style>
 </head>
 <body>
-<header><span>Tom Bigelajzen</span><span>Type specimen · Preview</span></header>
+<header><span>Tom Bigelajzen</span><span>Type specimen · 1.002</span></header>
 <main>
   <h1>
     <img src="title-en.webp" width="950" height="350" alt="Tip Tipa">

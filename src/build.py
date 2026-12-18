@@ -382,18 +382,51 @@ def features(f, cm, alts, style):
         )
 
     fea += "feature kern {\n"
-    for a, b, v in [
-        ("AÀÁÂÃÄÅ", "VWYÝ", -56),
-        ("VWYÝ", "AÀÁÂÃÄÅ", -54),
-        ("LŁ", "TVWY", -65),
-        ("T", "aoeuc", -52),
-        ("T", "AÀÁÂÃÄÅ", -49),
-        ("VYW", "aoeuc", -37),
-        ("P", "A", -51),
+    # Logical reading order for both scripts. Wild's extra drips occupy
+    # some of the white space below the r and the capital overhangs.
+    wild = style == "Wild"
+    capitals_a = "AÀÁÂÃÄÅĀĂĄ"
+    rounds = "acdegoqàáâãäåāăąçćĉċčèéêëēĕėęěĝğġģòóôõöøōŏő"
+    pairs = [
+        (capitals_a, "TVYÝ", -124 if wild else -145),
+        (capitals_a, "W", -100),
+        ("VYÝ", capitals_a, -120 if wild else -145),
+        ("W", capitals_a, -96),
+        ("LŁ", "TVYÝ", -140 if wild else -169),
+        ("LŁ", "W", -105),
+        ("T", "aoecgqs", -98 if wild else -136),
+        ("T", "mnpruvwxyz", -65 if wild else -84),
+        ("T", capitals_a, -117 if wild else -145),
+        ("V", "aoecgqs", -78),
+        ("YÝ", "aoecgqs", -105),
+        ("W", "aoecgqs", -57),
+        ("VYWÝ", "u", -37),
+        ("P", capitals_a, -84),
         ("FA", ".,", -33),
+        ("rŕřŗ", rounds, -60 if wild else -76),
+        ("rŕřŗ", "sśŝşšș", -41),
+        ("rŕřŗ", "mnpuvwxyz", -20 if wild else -28),
+        ("vz", rounds, -46),
+        ("z", "yv", -29),
+        ("p", "sśŝşšș", -24),
+        ("CÇ", "r", -16),
         ("וי", "ל", -14),
-    ]:
-        fea += f"pos {kernclass(a)} {kernclass(b)} {v};\n"
+        ("ו", "ג", -87 if wild else -94),
+        ("ידזרל", "ג", -100),
+        ("טסש", "ג", -39),
+        ("ג", "דזטכלסעקש", -60 if wild else -70),
+        ("ג", "י", -75),
+        ("ג", "פצ", -41),
+        ("ג", "אבגהוחמנת", -18),
+        ("וי", "פמסר", -44),
+        ("וי", "כ", -55),
+        ("וי", "ב", -80),
+    ]
+    for a, b, v in pairs:
+        # The first logical Hebrew glyph is on the right. Move its ink
+        # with its advance, so the adjustment lands inside the pair.
+        value = f"<{v} 0 {v} 0>" if ud.bidirectional(a[0]) == "R" else str(v)
+        fea += f"pos {kernclass(a)} {kernclass(b)} {value};\n"
     fea += "} kern;"
     addOpenTypeFeaturesFromString(f, fea)
 
@@ -447,7 +480,7 @@ def build(style):
         strings[n] = pen.getCharString()
         metrics[n] = (advance[n], round(p.bounds[0]) if len(p) else 0)
     fb = FontBuilder(1000, isTTF=False)
-    fb.font["head"].fontRevision = 1.001
+    fb.font["head"].fontRevision = 1.002
     fb.setupGlyphOrder(list(paths))
     fb.setupCharacterMap(cm)
     fb.setupHorizontalMetrics(metrics)
@@ -461,10 +494,10 @@ def build(style):
             "copyright": COPY,
             "familyName": legacy,
             "styleName": "Regular",
-            "uniqueFontIdentifier": "1.001;TBIG;" + ps,
+            "uniqueFontIdentifier": "1.002;TBIG;" + ps,
             "fullName": full,
             "psName": ps,
-            "version": "Version 1.001",
+            "version": "Version 1.002",
             "designer": AUTHOR,
             "manufacturer": AUTHOR,
             "designerURL": "https://tombigel.com/",
@@ -498,7 +531,7 @@ def build(style):
             FullName=full,
             FamilyName=FAMILY,
             Weight="Regular",
-            version="1.001",
+            version="1.002",
             Notice=COPY,
         ),
         strings,

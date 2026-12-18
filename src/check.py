@@ -31,6 +31,33 @@ for style in ("Regular", "Melt", "Wild"):
             names = [font.getGlyphName(i.codepoint) for i in buf.glyph_infos]
             assert ".notdef" not in names
             assert any(n.endswith(".drop") for n in names) == enabled, names
+
+    # Verify glyph origins, not just the line width. For RTL pairs the
+    # wrong offset can tighten the preceding pair instead.
+    def origins(sample, kern, calt):
+        buf = hb.Buffer()
+        buf.add_str(sample)
+        buf.guess_segment_properties()
+        hb.shape(face, buf, {"kern": kern, "calt": calt})
+        x = 0
+        points = {}
+        for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
+            points[info.cluster] = x + pos.x_offset
+            x += pos.x_advance
+        return points
+
+    wild = style == "Wild"
+    for sample, expected in [
+        ("משוגע", [0, 0, -87 if wild else -94, -60 if wild else -70]),
+        ("גוגל", [-18, -87 if wild else -94, -60 if wild else -70]),
+        ("Crazy", [-16, -60 if wild else -76, 0, -29]),
+    ]:
+        for calt in (False, True):
+            before = origins(sample, False, calt)
+            after = origins(sample, True, calt)
+            for i, delta in enumerate(expected):
+                gap = abs(after[i + 1] - after[i]) - abs(before[i + 1] - before[i])
+                assert gap == delta, (style, sample, i, gap, delta)
     print(style, len(font.getBestCmap()), "characters verified")
     glyphs = font.getGlyphSet()
     for codepoint, name in font.getBestCmap().items():

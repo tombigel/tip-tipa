@@ -171,8 +171,15 @@ def pair(y, axes, color, size=42):
 start(1, ink, cream, "2.001    /    Design preview")
 show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
-text(34, 449, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
-text(616, 449, "TTF    +    WOFF2", cream, 11, True)
+text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
+text(616, 441, "TTF    +    WOFF2", cream, 11, True)
+text(
+    34,
+    463,
+    "Tip Tipa was fully AI-generated under the creative direction of designer Tom Bigelajzen.",
+    blue,
+    12,
+)
 for i, (title, axes) in enumerate(
     [("Gentle", (0, 0, 400)), ("Regular", (40, 60, 400)), ("Splash", (100, 100, 400))]
 ):

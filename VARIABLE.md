@@ -2,6 +2,8 @@
 
 Version 2.001 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
+Tip Tipa was fully AI-generated under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
+
 Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variable family can coexist with the 1.002 releases. The presets reinterpret the static designs from their original stroke skeletons.
 
 | Axis | Range | Default | Effect |

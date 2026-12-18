@@ -41,6 +41,9 @@ def check():
         print(path, "coverage and shaping passed")
     for w, a, d in list(product([250, 400, 700], [0, 23, 40, 100], [0, 100])) + [
         (325, 12, 35),
+        (250, 100, 78),
+        (250, 100, 85),
+        (700, 0, 95),
         (565, 71, 80),
         (400, 40, 60),
     ]:
@@ -60,10 +63,12 @@ def check():
                 assert -730 <= g.yMin < g.yMax <= 1150, (w, a, d, name)
         for c in ALTS:
             n = inst.getBestCmap()[ord(c)]
-            assert count(n + ".drop") == count(n) + bool(d), (w, a, d, n)
-            if d == 0:
+            assert count(n + ".drop") == count(n) + bool(d) + (d > 78), (w, a, d, n)
+            if d <= 78:
                 assert len(set(glyf[n + ".drop"].coordinates[-8:])) == 1
-    print("27 locations passed")
+            if d == 0:
+                assert len(set(glyf[n + ".drop"].coordinates[-16:-8])) == 1
+    print("30 locations passed")
 
 
 if __name__ == "__main__":

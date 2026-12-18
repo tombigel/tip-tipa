@@ -114,7 +114,7 @@ def anchors_for(p, jets):
     return sorted(found, key=lambda a: a[2])
 
 
-def make(p, anchors, alt, advance, amount):
+def make(p, anchors, alt, advance, amount, bold_limit):
     pen = TTGlyphPen(None)
     p.draw(Cu2QuPen(pen, 1))
     count = len(pen.points)
@@ -149,21 +149,24 @@ def make(p, anchors, alt, advance, amount):
             key=lambda pt: pt[1],
         )
         # Keep the detached drop on a single plumb line throughout interpolation.
-        return droplet(
-            round(anchors[0][0] if anchors else x),
-            round(y) - 28 - round(0.55 * d),
-            d * 0.69,
-        )
+        x = round(anchors[0][0] if anchors else x)
+        y = round(y)
+        side = 1 if x < advance / 2 else -1
+        main = droplet(x, y - 28 - round(0.55 * d), d * 0.69)
+        # Store a collapsed satellite until the last 22% of DROP.
+        satellite = droplet(x + side * 139, y - 47, 0)
+        return main + satellite
 
     for pts in streams(40):
         curve(pen, pts)
     if alt:
-        pts = bead(40, 60)
-        pen.moveTo(pts[0])
-        for i in (1, 3, 5):
-            pen.qCurveTo(*pts[i : i + 2])
-        pen.qCurveTo(pts[-1], pts[0])
-        pen.closePath()
+        drops = bead(40, 60)
+        for pts in (drops[:8], drops[8:]):
+            pen.moveTo(pts[0])
+            for i in (1, 3, 5):
+                pen.qCurveTo(*pts[i : i + 2])
+            pen.qCurveTo(pts[-1], pts[0])
+            pen.closePath()
     glyph = pen.glyph()
     glyph.recalcBounds(None)
     if anchors:
@@ -184,7 +187,7 @@ def make(p, anchors, alt, advance, amount):
 
     normals = normal_offsets(glyph)[:count]
     for side, dist in [(-1, -30), (1, 22)]:
-        dist = round(dist * amount)
+        dist = min(bold_limit, round(dist * amount))
         shift = round(dist * 0.78)
         coords = [
             (x + shift + dist * nx, y + dist * ny)
@@ -193,13 +196,13 @@ def make(p, anchors, alt, advance, amount):
         for s in streams(40):
             coords.extend((x + shift, y) for x, y in s)
         if alt:
-            coords.extend((x + shift, y) for x, y in base[-8:])
+            coords.extend((x + shift, y) for x, y in base[-16:])
         delta("wght", side, coords, shift * 2)
     for side, w, d in [(-1, 0, 0), (1, 100, 100)]:
         coords = base[:count] + [pt for s in streams(w) for pt in s]
         if alt:
             coords += bead(w, 60)
-            delta("DROP", side, base[:-8] + bead(40, d))
+            delta("DROP", side, base[:-16] + bead(40, d))
         delta("WILD", side, coords)
     if anchors:
         # A slim intermediate master gives Melt a visible narrow neck.
@@ -218,6 +221,56 @@ def make(p, anchors, alt, advance, amount):
         variations.append(
             TupleVariation({"WILD": (-1, -17 / 40, 0)}, residual + [(0, 0)] * 4)
         )
+    if alt:
+        # A smaller companion below the opposite shoulder, independent of WILD.
+        extra = (
+            [(0, 0)] * (len(base) - 8)
+            + [(round(x), round(y)) for x, y in droplet(0, 0, 37)]
+            + [(0, 0)] * 4
+        )
+        variations.append(TupleVariation({"DROP": (0.45, 1, 1)}, extra))
+    if anchors:
+        # Narrow the shoulder and neck on the light master while keeping a round tip.
+        # Apply the same taper to each WILD delta to preserve retracted streams.
+        taper = (
+            0.33,
+            0.33,
+            0.38,
+            0.46,
+            0.80,
+            0.85,
+            0.85,
+            1,
+            0.85,
+            0.85,
+            0.80,
+            0.46,
+            0.38,
+        )
+
+        def sharpen(points):
+            correction = [(0, 0)] * (len(base) + 4)
+            for index in range(len(anchors)):
+                first = count + 13 * index
+                center = points[first + 7][0]
+                for j, factor in enumerate(taper):
+                    correction[first + j] = (
+                        round((center - points[first + j][0]) * (1 - factor)),
+                        0,
+                    )
+            return correction
+
+        light = {"wght": (-1, -1, 0)}
+        weight = next(v for v in variations if v.axes == light)
+        weight.coordinates = [
+            (dx + sx, dy)
+            for (dx, dy), (sx, _) in zip(weight.coordinates, sharpen(base))
+        ]
+        for var in list(variations):
+            if set(var.axes) == {"WILD"}:
+                variations.append(
+                    TupleVariation({**light, **var.axes}, sharpen(var.coordinates))
+                )
     return glyph, variations, (advance, getattr(glyph, "xMin", 0))
 
 
@@ -260,7 +313,12 @@ def build():
         for alt in ([False, True] if c in ALTS else [False]):
             n = name + (".drop" if alt else "")
             glyphs[n], variations[n], metrics[n] = make(
-                b.move(p, offset), selected, alt, advance, amount
+                b.move(p, offset),
+                selected,
+                alt,
+                advance,
+                amount,
+                {"s": 9, "e": 12}.get(base, 22),
             )
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))

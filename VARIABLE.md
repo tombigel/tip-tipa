@@ -7,7 +7,7 @@ Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variab
 | Axis | Range | Default | Effect |
 | --- | --- | --- | --- |
 | WILD | 0–100 | 40 | Attached drips grow from clean outlines to multiple streams. |
-| DROP | 0–100 | 60 | Detached drops grow and fall farther below selected letters. Zero suppresses them. |
+| DROP | 0–100 | 60 | Detached drops grow and fall farther below selected letters. Above 78 a smaller companion drop emerges. Zero suppresses them. |
 | wght | 250–700 | 400 | Stroke thickness and spacing. |
 
 Try CRAZY and טיפה משוגע with contextual alternates enabled. The same 33 glyphs can receive detached drops. Frequency depends on the text and the calt feature. Apps that disable calt will show no detached drops. Dots, punctuation and accents can still be separate parts.

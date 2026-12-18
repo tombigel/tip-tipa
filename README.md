@@ -2,7 +2,7 @@
 
 A dripping Latin and Hebrew display family by Tom Bigelajzen. The Hebrew name means “a tiny bit” and plays on טיפה, a drop.
 
-[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.001-preview.1) · [Browse the six-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
+[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.002-preview.1) · [Browse the six-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" alt="Tip Tipa in Latin and Hebrew, with stay CRAZY set in Regular, Melt and Wild" width="560">
 

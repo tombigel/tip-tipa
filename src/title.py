@@ -16,7 +16,7 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
             "hb-view",
             root / "TipTipa-Wild.otf",
             "--text=" + name,
-            "--features=calt=1",
+            "--features=kern=1,calt=1",
             "--font-size=400",
             "--background=none",
             "--output-format=png",

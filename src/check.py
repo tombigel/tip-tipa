@@ -75,3 +75,58 @@ for ch, drawings in outlines.items():
         len({sum(op == "moveTo" for op, _ in drawing) for drawing in drawings}) == 1
     ), ch
 print(len(outlines), "symbols with distinct outlines in all three styles")
+
+
+def shape(face, text, calt):
+    buf = hb.Buffer()
+    buf.add_str(text)
+    buf.guess_segment_properties()
+    hb.shape(face, buf, {"calt": calt})
+    return [
+        (i.codepoint, p.x_advance, p.x_offset, p.y_offset)
+        for i, p in zip(buf.glyph_infos, buf.glyph_positions)
+    ]
+
+
+for style in ("Regular", "Melt", "Wild"):
+    original = root / f"TipTipa-{style}.otf"
+    companion = root / f"TipTipaNoDrops-{style}.otf"
+    original_font = TTFont(original)
+    companion_font = TTFont(companion)
+    assert "GSUB" not in companion_font
+    assert not any(n.endswith(".drop") for n in companion_font.getGlyphOrder())
+    assert companion_font.getBestCmap() == original_font.getBestCmap()
+    assert companion_font["name"].getDebugName(16) == "Tip Tipa No Drops"
+    assert companion_font["name"].getDebugName(6) == companion.stem
+    for tag, attrs in [
+        ("hhea", ("ascent", "descent", "lineGap")),
+        ("OS/2", ("sTypoAscender", "sTypoDescender", "sTypoLineGap")),
+    ]:
+        for attr in attrs:
+            assert getattr(companion_font[tag], attr) == getattr(
+                original_font[tag], attr
+            )
+    for name in companion_font.getGlyphOrder():
+        assert companion_font["hmtx"][name] == original_font["hmtx"][name]
+        pens = [RecordingPen(), RecordingPen()]
+        for font, pen in zip((original_font, companion_font), pens):
+            font.getGlyphSet()[name].draw(pen)
+        assert pens[0].value == pens[1].value, name
+    plain = hb.Font(hb.Face(companion.read_bytes()))
+    normal = hb.Font(hb.Face(original.read_bytes()))
+    for sample in (
+        "CRAZY",
+        "Crazy Drops",
+        "טיפה משוגע",
+        "טפטוף",
+        "גוגל",
+        "AVATAR",
+        "2024",
+        "€42",
+    ):
+        assert (
+            shape(plain, sample, True)
+            == shape(plain, sample, False)
+            == shape(normal, sample, False)
+        )
+    print(style, "No Drops matches the original with calt off")

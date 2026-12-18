@@ -14,7 +14,8 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
     raw = subprocess.check_output(
         [
             "hb-view",
-            root / "TipTipa-Wild.otf",
+            root / "TipTipa-VF.ttf",
+            "--variations=wght=400,WILD=100,DROP=80",
             "--text=" + name,
             "--features=kern=1,calt=1",
             "--font-size=400",
@@ -29,12 +30,7 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
     tile.paste(mask, (int(950 - mask.width / 2), 55))
     inside = np.asarray(tile) > 127
     y, x = np.indices(inside.shape, dtype="f")
-    # Fine suspended beads under selected drip tips.
-    for lo, hi, r, gap in [(0, 650, 13, 26), (1180, 1720, 20, 36)]:
-        yy, xx = np.where(inside[:, lo:hi])
-        xp = lo + xx[yy >= yy.max() - 1].mean()
-        yp = yy.max() + gap + r
-        inside |= ((x - xp) / r) ** 2 + ((y - yp) / (r * 1.26)) ** 2 < 1
+    # Use the variable font’s own detached drops.
     # Inflate the outlines and let the suspended beads round out independently.
     d = blur(edt(inside) - edt(~inside), 5) + 4
     t = np.clip(d / 48, 0, 1)

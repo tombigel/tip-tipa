@@ -52,15 +52,16 @@ def line(d, w=125):
     return draw(d, w)
 
 
-def symbols(g):
+def symbols(g, style):
     # Each row uses a shared cap-height grid. Stroke caps and joins are rounded.
     specs = {
-        "!": (156, "M0 722V334"),
+        "`": (135, "M0 753L154 595"),
+        "!": (156, "M0 703V360"),
         '"': (102, "M0 752V559 M202 752V559"),
         "#": (100, "M169 740L53 70 M440 740L324 70 M0 292H480 M35 518H515"),
         "$": (
             110,
-            "M430 650C73 865 -135 433 232 400C611 366 395 -55 30 146 M230 48V-42 M230 752V844",
+            "M430 650C73 865 -135 433 232 400C611 366 395 -55 30 146 M230 104V-35 M230 700V825",
         ),
         "%": (
             105,
@@ -75,16 +76,16 @@ def symbols(g):
         ")": (125, "M0 827Q365 390 0 -83"),
         "*": (100, "M191 750V354 M0 651L382 453 M0 453L382 651"),
         "+": (125, "M0 328H480 M240 88V568"),
-        ",": (130, "M93 92Q105 -4 0 -100"),
+        ",": (130, "M100 90Q116 -33 0 -135"),
         "-": (118, "M0 317H290"),
         "/": (115, "M0 -30L401 803"),
         "<": (119, "M407 567L0 327L407 87"),
         "=": (106, "M0 455H463 M0 202H463"),
         ">": (119, "M0 567L407 327L0 87"),
-        "?": (135, "M0 607C40 811 435 773 425 574C425 420 220 458 220 313"),
+        "?": (135, "M0 607C40 811 435 773 425 574C425 420 220 458 220 348"),
         "@": (
-            86,
-            "M534 533V270C534 143 731 171 731 426C731 890 0 883 0 383C0 54 278 -49 529 37 M534 404C534 615 224 605 224 383C224 142 534 199 534 404Z",
+            130,
+            "M571 545V290C571 140 799 171 799 422C799 951 0 938 0 390C0 34 315 -80 547 15 M571 390C571 614 224 611 224 390C224 151 571 165 571 390Z",
         ),
         "[": (110, "M174 803H0V-68H174"),
         "]": (110, "M0 803H174V-68H0"),
@@ -120,7 +121,7 @@ def symbols(g):
             "M265 732V-99 M466 732V-99 M500 732H200C-55 732 -55 327 200 327H256 M153 662V394",
         ),
         "×": (121, "M0 139L408 547 M0 547L408 139"),
-        "€": (112, "M522 700C-29 944 -29 -146 522 96 M0 499H391 M0 292H347"),
+        "€": (112, "M570 680C-30 1010 -30 -205 570 120 M0 510H415 M0 285H375"),
         "–": (102, "M0 317H520"),
         "—": (102, "M0 317H887"),
         "‘": (104, "M78 778Q-18 682 0 572"),
@@ -128,23 +129,93 @@ def symbols(g):
         "‹": (100, "M158 513L0 321L158 129"),
         "›": (100, "M0 513L158 321L0 129"),
         "₪": (
-            92,
-            "M0 45V553H233Q352 553 352 439V249 M176 349V46H420Q536 46 536 176V553",
+            140,
+            "M0 68V638H300Q444 638 444 494V284 M222 422V68H515Q666 68 666 219V638",
         ),
     }
+    specs["¢"] = (135, "M461 599C-76 855 -76 -60 461 177 M278 658V800 M278 123V-24")
+    # Each jet starts inside the underlying stroke. Endpoints are the bottom
+    # of the bulb, not its centre. Keep the interior of every counter clear.
+    jets = {
+        "!": [(0, 90, -137)],
+        "?": [(220, 90, -133)],
+        '"': [(0, 559, 367), (202, 559, 421)],
+        "'": [(0, 565, 348)],
+        "`": [(154, 595, 421)],
+        "#": [(53, 70, -143), (324, 70, -68), (203, 292, 149)],
+        "$": [(230, -30, -199), (64, 132, -40), (397, 171, -79)],
+        "%": [(472, 50, -119), (66, 46, -183), (76, 488, 336)],
+        "&": [(181, 59, -144), (565, 51, -80), (38, 146, -52)],
+        "(": [(200, -83, -260), (58, 151, -71)],
+        ")": [(0, -83, -260), (142, 151, -71)],
+        "*": [(191, 354, 188), (382, 453, 316), (0, 453, 272)],
+        "+": [(240, 88, -118), (0, 328, 163), (480, 328, 193)],
+        ",": [(0, -135, -283)],
+        "-": [(79, 317, 108), (270, 317, 183)],
+        ".": [(0, 90, -125)],
+        "/": [(0, -30, -234), (145, 267, 12)],
+        ":": [(0, 90, -112), (0, 477, 330)],
+        ";": [(0, -135, -283), (68, 468, 310)],
+        "<": [(407, 87, -125), (0, 327, 115)],
+        ">": [(0, 87, -125), (407, 327, 115)],
+        "=": [(348, 202, -4), (34, 202, 72), (169, 202, 37)],
+        "@": [(260, 21, -169), (497, 0, -150), (89, 126, -86)],
+        "[": [(25, -68, -264), (173, -68, -197)],
+        "]": [(149, -68, -264), (1, -68, -197)],
+        "\u005c": [(401, -30, -234), (256, 267, 12)],
+        "^": [(0, 434, 219), (420, 434, 300)],
+        "_": [(352, -198, -383), (37, -198, -343), (202, -198, -299)],
+        "{": [(254, -92, -276), (0, 365, 184)],
+        "}": [(6, -92, -276), (260, 365, 184)],
+        "|": [(0, -136, -335)],
+        "~": [(82, 368, 176), (341, 316, 164)],
+        "¢": [(278, -24, -179), (435, 166, -32), (95, 217, -53)],
+        "£": [(141, 61, -157), (463, 61, -91), (281, 61, -44)],
+        "¤": [(0, 102, -70), (403, 102, -118), (201, 160, 9)],
+        "¥": [(243, 53, -163), (34, 193, 28), (452, 193, -15)],
+        "₪": [(0, 68, -156), (455, 68, -97), (236, 68, -168)],
+        "€": [(343, 70, -139), (541, 105, -60), (188, 168, -49)],
+    }
+    wild = style == "Wild"
+    melt = style == "Melt"
+
+    def finish(c, body):
+        for i, (x, y, end) in enumerate(jets[c]):
+            if i and not wild:
+                continue
+            length = y - end
+            if melt:
+                length = max(107, length - 40)
+            if wild and not i:
+                length += 35
+            # Rounded shoulder and a heavier bulb for Wild.
+            neck = 34 if melt else 40
+            bulb = 49 if wild else neck
+            jet = draw(
+                f"M-66 0H66 C66 -58 {neck} -56 {neck} -93 "
+                f"L{bulb} -145 C{bulb} -218 -{bulb} -218 -{bulb} -145 "
+                f"L-{neck} -93 C-{neck} -56 -66 -58 -66 0Z"
+            )
+            body = merge(body, move(jet, x, y, 0.87 if i else 1, length / 200))
+        return body
+
     for c, (w, d) in specs.items():
+        if c in jets:
+            w = min(194, w + (20 if c in "@#%&₪¤" else 44))
         g[c] = line(d, w)
     for c, x in [("!", 0), ("?", 220)]:
-        g[c] = merge(g[c], dot(x, 83, 82))
-    g["."] = dot(0, 81, 81)
-    g[":"] = merge(g["."], dot(0, 477, 81))
-    g[";"] = merge(g[","], dot(68, 468, 79))
+        g[c] = merge(g[c], dot(x, 93, 94))
+    g["."] = dot(0, 93, 94)
+    g[":"] = merge(g["."], dot(0, 477, 94))
+    g[";"] = merge(g[","], dot(68, 468, 94))
+    for c in jets:
+        g[c] = finish(c, g[c])
     for c, b in [("¡", "!"), ("¿", "?")]:
         g[c] = move(g[b], 0, 610, -1)
     g["·"] = dot(0, 332)
     g["…"] = merge(*[dot(x, 69, 69) for x in (0, 222, 444)])
     g["÷"] = merge(line("M0 336H462", 108), dot(231, 553, 64), dot(231, 119, 64))
-    g["¢"] = merge(g["c"], line("M292 690V548M292 38V-79", 82))
+
     for c, b in [("“", "‘"), ("”", "’")]:
         g[c] = merge(g[b], move(g[b], 198))
     for c, b in [("©", "C"), ("®", "R")]:
@@ -183,7 +254,7 @@ def extend(g):
         "̧": line("M0 0L-38 -68C108 -48 93 -178 -47 -165", 67),
         "̨": line("M0 0Q-133 -173 44 -130", 71),
     }
-    for a, b in zip("`´ˆˇ˜¯˘˙¨˚˝¸˛", "̧̨̀́̂̌̃̄̆̇̈̊̋"):
+    for a, b in zip("´ˆˇ˜¯˘˙¨˚˝¸˛", "̧̨́̂̌̃̄̆̇̈̊̋"):
         g[a] = move(marks[b], 0, 0 if b in "̧̨" else 626)
     g["ı"] = min(g["i"].contours, key=lambda p: p.bounds[1])
     g["ſ"] = merge(line("M150 0V564Q150 752 315 739", 160), line("M44 475H151", 125))
@@ -236,7 +307,8 @@ def extend(g):
     for a, b in [("Ŋ", "N"), ("ŋ", "n")]:
         x = 629 if a == "Ŋ" else 539
         g[a] = merge(g[b], line(f"M{x} 163V16q0 -201 -173 -201", 157))
-    comma = move(g[","], 0, 0, 0.7)
+    # Keep comma accents compact regardless of the punctuation's drip length.
+    comma = move(line("M93 92Q105 -4 0 -100", 130), 0, 0, 0.7)
     for c in map(chr, range(0xC0, 0x180)):
         if c in g:
             continue
@@ -329,7 +401,7 @@ def features(f, cm, alts, style):
 def build(style):
     data = json.loads(subprocess.check_output(["node", SRC / "outlines.cjs", style]))
     g = {c: draw(d) for c, (d, _) in data.items()}
-    symbols(g)
+    symbols(g, style)
     extend(g)
     g[" "] = sk.Path()
     g["\xa0"] = sk.Path()
@@ -375,6 +447,7 @@ def build(style):
         strings[n] = pen.getCharString()
         metrics[n] = (advance[n], round(p.bounds[0]) if len(p) else 0)
     fb = FontBuilder(1000, isTTF=False)
+    fb.font["head"].fontRevision = 1.001
     fb.setupGlyphOrder(list(paths))
     fb.setupCharacterMap(cm)
     fb.setupHorizontalMetrics(metrics)
@@ -388,10 +461,10 @@ def build(style):
             "copyright": COPY,
             "familyName": legacy,
             "styleName": "Regular",
-            "uniqueFontIdentifier": "1.000;TBIG;" + ps,
+            "uniqueFontIdentifier": "1.001;TBIG;" + ps,
             "fullName": full,
             "psName": ps,
-            "version": "Version 1.000",
+            "version": "Version 1.001",
             "designer": AUTHOR,
             "manufacturer": AUTHOR,
             "designerURL": "https://tombigel.com/",
@@ -425,7 +498,7 @@ def build(style):
             FullName=full,
             FamilyName=FAMILY,
             Weight="Regular",
-            version="1.000",
+            version="1.001",
             Notice=COPY,
         ),
         strings,

@@ -60,7 +60,7 @@ def start(i, bg, fg, heading):
     c.bookmarkPage(str(i))
     c.addOutlineEntry(heading, str(i))
     text(34, 33, "TIP TIPA     /     " + heading.upper(), fg)
-    text(W - 34, 33, "0%d    /    05" % i, fg, right=True)
+    text(W - 34, 33, "0%d    /    06" % i, fg, right=True)
     rule(48, fg)
     rule(884, fg)
     text(34, 907, "Tom Bigelajzen    /    tombigel.com", fg)
@@ -137,7 +137,7 @@ for i, style in enumerate(fonts):
     show("אבגדהוזחטיךכלםמןנסעףפץצקרשת", 34, 743, 30, ink, 582, style, align=0.5)
     text(34, 783, "FIGURES AND SYMBOLS", ink, 10)
     show(
-        "0123456789    ₪ € £ $ ¥    ¼ ½ ¾    ± × ÷ =",
+        "0123456789    $ ¢ £ ¤ ¥ ₪ €    ¼ ½ ¾    ± × ÷ =",
         34,
         816,
         28,
@@ -204,5 +204,26 @@ for j in range(2):
         bool(j),
         align=1,
     )
+c.showPage()
+start(6, ink, cream, "Keyboard and currency")
+rows = ["!?.,:;'\"`~^*|/\\", "()[]{}<>+-=_#%&@", "$¢£¤¥₪€"]
+for i, style in enumerate(fonts):
+    y = 80 + i * 273
+    if i:
+        rule(y - 28, cream)
+    text(34, y, style.upper(), colors[i])
+    for j, chars in enumerate(rows):
+        cell = 582 / len(chars)
+        for k, ch in enumerate(chars):
+            show(
+                ch,
+                34 + k * cell,
+                y + 55 + 72 * j,
+                56 if j == 2 else 45,
+                colors[i],
+                cell - 2,
+                style,
+                align=0.5,
+            )
 c.showPage()
 c.save()

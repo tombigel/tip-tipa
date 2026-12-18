@@ -1,7 +1,13 @@
 """Check the shipped repertoire and contextual alternates with HarfBuzz."""
+
 from pathlib import Path
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
+import string
+import unicodedata
+from fontTools.pens.recordingPen import RecordingPen
+
+outlines = {}
 
 root = Path(__file__).resolve().parent.parent
 required = {*range(32, 127), *range(160, 384), *range(1488, 1515)}
@@ -26,3 +32,19 @@ for style in ("Regular", "Melt", "Wild"):
             assert ".notdef" not in names
             assert any(n.endswith(".drop") for n in names) == enabled, names
     print(style, len(font.getBestCmap()), "characters verified")
+    glyphs = font.getGlyphSet()
+    for codepoint, name in font.getBestCmap().items():
+        ch = chr(codepoint)
+        if ch in string.punctuation or unicodedata.category(ch) == "Sc":
+            pen = RecordingPen()
+            glyphs[name].draw(pen)
+            assert pen.value
+            outlines.setdefault(ch, []).append(tuple(pen.value))
+
+assert set(string.punctuation + "¢£¤¥₪€") <= outlines.keys()
+for ch, drawings in outlines.items():
+    assert len(set(drawings)) == 3, ch
+    assert (
+        len({sum(op == "moveTo" for op, _ in drawing) for drawing in drawings}) == 1
+    ), ch
+print(len(outlines), "symbols with distinct outlines in all three styles")

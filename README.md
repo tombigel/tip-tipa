@@ -2,7 +2,7 @@
 
 A dripping Latin and Hebrew display family by Tom Bigelajzen. The Hebrew name means “a tiny bit” and plays on טיפה, a drop.
 
-[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.000-preview.2) · [Browse the five-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
+[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.001-preview.1) · [Browse the six-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" alt="Tip Tipa in Latin and Hebrew, with stay CRAZY set in Regular, Melt and Wild" width="560">
 
@@ -16,9 +16,9 @@ Each style has 371 encoded characters and 33 contextual alternates. Coverage inc
 
 ## Preview status
 
-The main alphabets are ready for experimentation. Some glyphs, including ß, ĸ and ſ, still share a single drawing across the styles. Punctuation and currency signs need another pass for weight and character. Feedback on spacing, accented words and Hebrew samples is welcome.
+The main alphabets are ready for experimentation. Some glyphs, including ß, ĸ and ſ, still share a single drawing across the styles. All 32 US keyboard punctuation marks and all seven included currency signs ($ ¢ £ ¤ ¥ ₪ €) have individual Regular, Melt and Wild drawings. See page 6 of the specimen. Feedback on spacing, accented words and Hebrew samples is welcome.
 
-These are auto-hinted CFF fonts. The first preview has had digital checks only. Test your intended size and material before production.
+These are auto-hinted CFF fonts. This preview has had digital checks only. Test your intended size and material before production.
 
 ## Build from source
 

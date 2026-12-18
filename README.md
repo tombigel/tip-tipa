@@ -2,13 +2,13 @@
 
 A dripping Latin and Hebrew display family by Tom Bigelajzen. The Hebrew name means “a tiny bit” and plays on טיפה, a drop.
 
-[Download the preview](https://github.com/tombigel/tip-tipa/releases/tag/v1.000-preview.1) · [Browse the five-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
+[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.000-preview.2) · [Browse the five-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" alt="Tip Tipa in Latin and Hebrew, with stay CRAZY set in Regular, Melt and Wild" width="560">
 
 ## Using the fonts
 
-Install the three OTF files. Try **Regular** for rounded letters with hanging drips, **Melt** for a lighter touch, or **Wild** for clusters of drips. Some applications list Melt and Wild as separate families.
+Install the three OTF files for desktop use. For websites, use the full WOFF2 files in the ZIP and include OFL.txt. The smaller fonts under docs/ contain just the landing page characters. Try **Regular** for rounded letters with hanging drips, **Melt** for a lighter touch, or **Wild** for clusters of drips. Some applications list Melt and Wild as separate families.
 
 Contextual Alternates (`calt`) add occasional detached drops. Try typing **CRAZY** and toggling the feature to see the R change. For single-piece fabrication, turn off contextual alternates and check the outlines for separate parts such as dots and accents.
 
@@ -30,6 +30,7 @@ python3.12 -m venv .venv
 python -m pip install -r requirements.txt
 python src/build.py
 python src/check.py
+python src/webfonts.py
 python src/specimen.py
 ```
 

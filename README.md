@@ -1,45 +1,41 @@
-# Tip Tipa · טיפ טיפה
+# Tip Tipa Variable · טיפ טיפה
 
-A dripping Latin and Hebrew display family by Tom Bigelajzen. The Hebrew name means “a tiny bit” and plays on טיפה, a drop.
+A Latin and Hebrew display typeface by Tom Bigelajzen. The name means “a tiny bit” in Hebrew and plays on טיפה, a drop.
 
-[Download OTF + WOFF2](https://github.com/tombigel/tip-tipa/releases/tag/v1.002-preview.2) · [Browse the six-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
+[Try the sliders](https://tiptipa.tombigel.com/) · [Download TTF + WOFF2](https://tiptipa.tombigel.com/Tip-Tipa-Variable.zip) · [Eight-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
-<img src="preview.png" alt="Tip Tipa in Latin and Hebrew, with stay CRAZY set in Regular, Melt and Wild" width="560">
+<img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Using the fonts
+## Variable preview 2.000
 
-The full download includes two families that can be installed together.
+| Axis | Range | Default | What changes |
+| --- | --- | --- | --- |
+| Wildness (`WILD`) | 0–100 | 40 | The number and length of attached drips |
+| Drops (`DROP`) | 0–100 | 60 | Detached droplets, pairs and small splashes |
+| Weight (`wght`) | 250–700 | 400 | Stroke weight, spacing and drip thickness |
 
-- **Tip Tipa** uses contextual alternates for occasional detached drops.
-- **Tip Tipa No Drops** keeps the attached drips and kerning. It omits the `calt` feature and the 33 detached-drop glyphs, even in apps that enable alternates automatically. [Download No Drops only](https://github.com/tombigel/tip-tipa/releases/download/v1.002-preview.2/Tip-Tipa-No-Drops.zip).
+Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 371 encoded characters and 89 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. Hebrew vowel points are outside this preview.
 
-Install the OTF files for desktop use. For websites, use the full WOFF2 files in the ZIP and include OFL.txt. The editable landing page uses the complete web fonts. Try **Regular** for rounded letters with hanging drips, **Melt** for a lighter touch, or **Wild** for clusters of drips. Some applications list Melt and Wild as separate families.
+Install TipTipa-VF.ttf on desktop. For the web, see the [WOFF2 example and design notes](VARIABLE.md). Enable contextual alternates (`calt`) to see detached drops. For fabrication, set Drops to zero, convert the instance to paths and union overlapping outlines. Check dots and accents for separate parts. Test the intended size and material before production.
 
-Contextual Alternates (`calt`) add occasional detached drops. Try typing **CRAZY** and toggling the feature to see the R change. For single-piece fabrication, turn off contextual alternates and check the outlines for separate parts such as dots and accents.
-
-Both families have 371 encoded characters per style. Coverage includes printable Basic Latin, Latin-1, Latin Extended-A, the Hebrew alphabet including final forms, digits and selected symbols. Hebrew vowel points are outside this preview.
-
-## Preview status
-
-The main alphabets are ready for experimentation. Some glyphs, including ß, ĸ and ſ, still share a single drawing across the styles. All 32 US keyboard punctuation marks and all seven included currency signs ($ ¢ £ ¤ ¥ ₪ €) have individual Regular, Melt and Wild drawings. See page 6 of the specimen. Feedback on spacing, accented words and Hebrew samples is welcome.
-
-These are auto-hinted CFF fonts. This preview has had digital checks only. Test your intended size and material before production.
+The [earlier static families](https://github.com/tombigel/tip-tipa/releases/tag/v1.002-preview.2) remain available.
 
 ## Build from source
 
-Use Node.js on PATH and Python 3.12 in a virtual environment. Run these commands from the repository root.
+Use Python 3.12 with Node.js on PATH. From the repository root run
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python src/build.py
-python src/no_drops.py
-python src/check.py
-python src/webfonts.py
+python src/variable.py
+python src/check_variable.py
 python src/specimen.py
+python -m http.server 8000 --directory docs --bind 127.0.0.1
 ```
 
-The Node script draws the base letters. The Python build adds symbols, accents, OpenType features and metrics, then runs Adobe otfautohint. The specimen uses HarfBuzz to shape the fonts and draws their outlines into the PDF.
+The specimen uses HarfBuzz for shaping and draws variable outlines into the PDF. The live site is served from docs/. To regenerate the cover thumbnail with Poppler, run `pdftoppm -singlefile -scale-to 1000 -png Tip-Tipa-Specimen.pdf preview`.
 
-Copyright 2026 Tom Bigelajzen. See [OFL.txt](OFL.txt) for license terms.
+To rebuild the legacy static fonts, run src/build.py, src/no_drops.py, src/check.py and src/webfonts.py with Python in that order.
+
+Copyright 2026 Tom Bigelajzen. See [OFL.txt](OFL.txt).

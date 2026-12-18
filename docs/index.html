@@ -3,9 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tip Tipa Variable · טיפ טיפה — Tom Bigelajzen</title>
+<meta name="description" content="Try Tip Tipa Variable in English and Hebrew. Adjust Wildness, Drops and Weight and download the open-source font by Tom Bigelajzen.">
 <link rel="icon" href="favicon.svg">
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-VF.woff2) format("woff2");font-weight:250 700;font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.000.1) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
 body{background:#241733;color:#fff6e3;margin:auto;width:min(90%,62rem);font:1rem/1.5 system-ui,sans-serif}
 header,footer,h1,nav,.samples,.controls,label{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
@@ -26,7 +27,7 @@ button[aria-pressed=true],.download{background:#d9f55d;color:#241733;text-decora
 :focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
 small{display:block;color:#ded3e9;font-size:.9rem;margin:1.5rem 0 .65rem}
 .samples{border-block:1px solid #fff6e340;align-items:start;padding:1.1rem 0}
-p{margin:0;min-height:1.8em;width:48%;font:400 min(5.55vw,3.75rem)/1.8 Tip,sans-serif;
+p{margin:0;min-height:1.8em;width:48%;font:400 min(5.35vw,3.75rem)/1.8 Tip,sans-serif;
 font-variation-settings:"wght" var(--weight,400),"WILD" var(--wild,40),"DROP" var(--drop,60);
 font-feature-settings:"kern" 1,"calt" 1;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;color:#d9f55d}
 p[dir=rtl]{color:#97e4ea}
@@ -38,9 +39,9 @@ footer{border:0}
 <main>
 <h1><img src="title-en.webp" alt="Tip Tipa"><img src="title-he.webp" alt="טיפ טיפה" lang="he" dir="rtl"></h1>
 <div class="controls">
-<div style="--ink:#d9f55d"><label for="wild">Wildness <output for="wild">40</output></label><input type="range" id="wild" min="0" max="100" value="40"></div>
-<div style="--ink:#97e4ea"><label for="drop">Drops <output for="drop">60</output></label><input type="range" id="drop" min="0" max="100" value="60"></div>
-<div style="--ink:#ff98ac"><label for="weight">Weight <output for="weight">400</output></label><input type="range" id="weight" min="250" max="700" value="400"></div>
+<div style="--ink:#d9f55d"><label for="wild">Wildness <output aria-hidden="true" for="wild">40</output></label><input type="range" id="wild" min="0" max="100" value="40"></div>
+<div style="--ink:#97e4ea"><label for="drop">Drops <output aria-hidden="true" for="drop">60</output></label><input type="range" id="drop" min="0" max="100" value="60"></div>
+<div style="--ink:#ff98ac"><label for="weight">Weight <output aria-hidden="true" for="weight">400</output></label><input type="range" id="weight" min="250" max="700" value="400"></div>
 </div>
 <nav aria-label="Variable font presets">
 <button data-axes="0 0 400">Gentle</button>
@@ -50,16 +51,21 @@ footer{border:0}
 <button data-axes="100 100 400">Splash</button>
 <button data-axes="40 60 700">Bold</button>
 </nav>
-<small>Type in either sample. Wildness adds hanging drips. Drops goes from dry to scattered droplets to splashes.</small>
+<small>Type in either sample. Wildness adds hanging drips. Raise Drops for detached droplets and splashes.</small>
 <div class="samples">
 <p role="textbox" aria-label="English sample" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false">Crazy Drops</p>
 <p role="textbox" aria-label="דוגמה בעברית" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false" lang="he" dir="rtl">טיפה משוגע</p>
 </div>
 </main>
-<footer><a class="download" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
+<footer><a class="download" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="Tip-Tipa-Specimen.pdf">Specimen (PDF)</a><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
 <script>
 const inputs = [...document.querySelectorAll('input')];
 const buttons = document.querySelectorAll('button');
+const settings = new URLSearchParams(window.location.search);
+for (const input of inputs) {
+  const value = settings.get(input.id);
+  if (value !== null && /^\d{1,3}$/.test(value)) input.value = value;
+}
 function update() {
   const values = inputs.map(input => input.value).join(' ');
   for (const input of inputs) {

@@ -8,13 +8,33 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
 
 root = Path(__file__).resolve().parent.parent
-fonts = {}
-for style in ("Regular", "Melt", "Wild"):
-    f = root / ("TipTipa-" + style + ".otf")
-    fonts[style] = (hb.Font(hb.Face(f.read_bytes())), TTFont(f))
+import shutil
+from functools import lru_cache
+
+face = hb.Face((root / "TipTipa-VF.ttf").read_bytes())
+tt = TTFont(root / "TipTipa-VF.ttf")
+cm = tt.getBestCmap()
+tags = ("WILD", "DROP", "wght")
+presets = {
+    tt["name"].getDebugName(i.subfamilyNameID): tuple(
+        int(i.coordinates[t]) for t in tags
+    )
+    for i in tt["fvar"].instances
+}
+site = "https://tiptipa.tombigel.com/"
+
+
+@lru_cache(None)
+def fonts(axes):
+    location = dict(zip(tags, axes))
+    font = hb.Font(face)
+    font.set_variations(location)
+    return font, tt.getGlyphSet(location=location)
+
+
 W, H = 650, 930
 c = Canvas(str(root / "Tip-Tipa-Specimen.pdf"), pagesize=(W, H), pageCompression=1)
-c.setTitle("Tip Tipa / טיפ טיפה     •     Type specimen")
+c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.000")
 c.setAuthor("Tom Bigelajzen")
 ink = "#241733"
 cream = "#FFF6E3"
@@ -59,21 +79,21 @@ def start(i, bg, fg, heading):
     c.rect(0, 0, W, H, fill=1, stroke=0)
     c.bookmarkPage(str(i))
     c.addOutlineEntry(heading, str(i))
-    text(34, 33, "TIP TIPA     /     " + heading.upper(), fg)
-    text(W - 34, 33, "0%d    /    06" % i, fg, right=True)
+    text(34, 33, "TIP TIPA VARIABLE     /     " + heading.upper(), fg)
+    text(W - 34, 33, "0%d    /    08" % i, fg, right=True)
     rule(48, fg)
     rule(884, fg)
-    text(34, 907, "Tom Bigelajzen    /    tombigel.com", fg)
+    text(34, 907, "Tom Bigelajzen    /    tiptipa.tombigel.com", fg)
+    c.linkURL(site, (34, 12, 272, 42), relative=0)
     text(W - 34, 907, "SIL Open Font License 1.1", fg, right=True)
 
 
 def show(
-    s, x, y, sz, color=ink, width=582, style="Regular", on=False, align=0, names=None
+    s, x, y, sz, color=ink, width=582, axes=(40, 60, 400), on=True, align=0, names=None
 ):
-    font, tt = fonts[style]
-    gs = tt.getGlyphSet()
+    font, gs = fonts(axes)
     if names:
-        run = [(n, tt["hmtx"][n][0], 0, 0) for n in names]
+        run = [(n, gs[n].width, 0, 0) for n in names]
     else:
         b = hb.Buffer()
         b.add_str(s)
@@ -102,128 +122,192 @@ def show(
     c.restoreState()
 
 
-start(1, ink, cream, "Type specimen")
-show("Tip Tipa", 30, 164, 120, lime, 590, align=0.5)
-show("טיפ טיפה", 34, 319, 111, pink, 582, align=1)
-for i, style in enumerate(fonts):
-    y = 373 + i * 169
-    rule(y, cream)
-    text(34, y + 25, style.upper(), colors[i])
-    text(616, y + 25, "Contextual alternates on", cream, 10, True)
-    show("stay CRAZY", 31, y + 113, 97, colors[i], 587, style, True)
-c.showPage()
-for i, style in enumerate(fonts):
-    start(2 + i, cream, ink, style)
-    show(style, 31, 126, 77, ink, 367, style)
-    show("טיפ טיפה", 408, 122, 44, ink, 210, style, align=1)
-    fill(colors[i])
-    c.roundRect(33, H - 242, 584, 78, 12, fill=1, stroke=0)
-    show("Café  Ångström  Žluťoučký", 43, 213, 49, ink, 562, style, align=0.5)
-
-    def row(chars, y, size=29, cols=17):
-        for j, ch in enumerate(chars):
-            show(
-                ch, 34 + j * 582 / cols, y, size, ink, 582 / cols - 1, style, align=0.5
-            )
-
-    text(34, 268, "LATIN    /    BASIC AND EXTENDED", ink, 10)
-    for n, s in enumerate(["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz"]):
-        show(s, 34, 302 + n * 36, 31, ink, 582, style, align=0.5)
-    latin = "".join(chr(q) for q in range(192, 384) if q not in (215, 247)) + "ȘșȚț"
-    for j in range(0, len(latin), 20):
-        row(latin[j : j + 20], 382 + j // 20 * 31.8, 20, 20)
-    rule(690, ink)
-    text(34, 709, "HEBREW    /    INCLUDING FINAL FORMS", ink, 10)
-    show("אבגדהוזחטיךכלםמןנסעףפץצקרשת", 34, 743, 30, ink, 582, style, align=0.5)
-    text(34, 783, "FIGURES AND SYMBOLS", ink, 10)
-    show(
-        "0123456789    $ ¢ £ ¤ ¥ ₪ €    ¼ ½ ¾    ± × ÷ =",
-        34,
-        816,
-        28,
-        ink,
-        582,
-        style,
-        align=0.5,
+def link(y1, y2, axes):
+    c.linkURL(
+        site
+        + "?"
+        + "&".join(f"{a}={v}" for a, v in zip(("wild", "drop", "weight"), axes)),
+        (34, H - y2, 616, H - y1),
+        relative=0,
     )
-    show(
-        "!? ¿¡  ( ) [ ] { }  @ # % & * +  /  : ;  “ ”  « »  © ®  ",
-        34,
-        858,
-        23,
-        ink,
-        582,
-        style,
-        align=0.5,
-    )
-    c.showPage()
-start(5, ink, cream, "Contextual alternates")
-show("Drops", 30, 139, 87, pink)
-text(34, 191, "OFF     /     Attached drips", cream, 12)
-text(338, 191, "ON     /     Contextual drops", lime, 12)
-for i, style in enumerate(fonts):
-    y = 220 + i * 112
+
+
+def track(x, y, width, fraction, color, base):
+    c.setLineWidth(2.5)
+    c.setStrokeColor(HexColor(base))
+    c.line(x, H - y, x + width, H - y)
+    c.setStrokeColor(HexColor(color))
+    c.line(x, H - y, x + width * fraction, H - y)
+    fill(color)
+    c.circle(x + width * fraction, H - y, 4.6, stroke=0, fill=1)
+
+
+def pair(y, axes, color, size=42):
+    show("Crazy Drops", 32, y, size, color, 286, axes)
+    show("טיפה משוגע", 333, y, size, color, 285, axes, align=1)
+
+
+start(1, ink, cream, "2.000    /    Design preview")
+show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
+show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
+text(34, 449, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
+text(616, 449, "TTF    +    WOFF2", cream, 11, True)
+for i, (title, axes) in enumerate(
+    [("Gentle", (0, 0, 400)), ("Regular", (40, 60, 400)), ("Splash", (100, 100, 400))]
+):
+    y = 475 + 135 * i
     rule(y, cream)
-    text(34, y + 21, style.upper(), colors[i], 10)
-    for j in range(2):
-        show(
-            "CRAZY",
-            34 + 304 * j,
-            y + 81,
-            64,
-            cream if not j else lime,
-            270,
-            style,
-            bool(j),
-        )
-rule(562, cream)
-text(34, 589, "MELT    /    ALL 33 ALTERNATE GLYPHS", blue)
-names = [n for n in fonts["Melt"][1].getGlyphOrder() if n.endswith(".drop")]
-for n, chars in enumerate(["CEHLMOPRSTW", "acehmnorsw", "0247", "תרשפמכטא"]):
-    glyphs = [fonts["Melt"][1].getBestCmap()[ord(s)] + ".drop" for s in chars]
-    show(
-        "",
-        [34, 34, 34, 290][n],
-        [640, 699, 758, 758][n],
-        43,
+    text(34, y + 25, title.upper(), colors[i])
+    text(
+        616,
+        y + 25,
+        "Wildness %d     /     Drops %d     /     Weight %d" % axes,
         cream,
-        [582, 582, 244, 324][n],
-        "Melt",
-        names=glyphs,
+        10,
+        True,
     )
-rule(789, cream)
-for j in range(2):
-    show(
-        "טפטוף",
-        34 + 304 * j,
-        849,
-        52,
-        cream if not j else lime,
-        270,
-        "Wild",
-        bool(j),
-        align=1,
-    )
+    pair(y + 89, axes, colors[i])
+    link(y, y + 130, axes)
 c.showPage()
-start(6, ink, cream, "Keyboard and currency")
-rows = ["!?.,:;'\"`~^*|/\\", "()[]{}<>+-=_#%&@", "$¢£¤¥₪€"]
-for i, style in enumerate(fonts):
-    y = 80 + i * 273
-    if i:
-        rule(y - 28, cream)
-    text(34, y, style.upper(), colors[i])
-    for j, chars in enumerate(rows):
-        cell = 582 / len(chars)
-        for k, ch in enumerate(chars):
-            show(
-                ch,
-                34 + k * cell,
-                y + 55 + 72 * j,
-                56 if j == 2 else 45,
-                colors[i],
-                cell - 2,
-                style,
-                align=0.5,
-            )
+
+for i, (title, values, base, caption) in enumerate(
+    [
+        (
+            "Wildness",
+            [0, 25, 50, 75, 100],
+            (40, 0, 400),
+            "Watch the attached drips grow from one to three on the core letters.",
+        ),
+        (
+            "Drops",
+            [0, 25, 50, 75, 100],
+            (40, 60, 400),
+            "Contextual alternates add scattered drops, pairs and occasional splashes.",
+        ),
+        (
+            "Weight",
+            [250, 363, 475, 588, 700],
+            (100, 0, 400),
+            "The strokes thicken and the hanging drops grow with them.",
+        ),
+    ]
+):
+    color = colors[i]
+    start(2 + i, ink, cream, "Axis study    /    " + tags[i])
+    show(title, 30, 131, 75, color, 410, base)
+    text(
+        616,
+        104,
+        "   /   ".join(
+            f"{label} {v}"
+            for j, (label, v) in enumerate(zip(["Wildness", "Drops", "Weight"], base))
+            if i != j
+        ),
+        cream,
+        11,
+        True,
+    )
+    text(34, 197, caption, cream, 13)
+    text(34, 220, "Select a row to try these settings in the live specimen.", cream, 11)
+    for j, value in enumerate(values):
+        y = 245 + 127 * j
+        axes = list(base)
+        axes[i] = value
+        axes = tuple(axes)
+        rule(y, "#675776")
+        text(34, y + 26, f"{tags[i]}    {value}", color, 12)
+        track(
+            165,
+            y + 22,
+            445,
+            (value - values[0]) / (values[-1] - values[0]),
+            color,
+            "#80718F",
+        )
+        pair(y + 83, axes, color)
+        link(y, y + 124, axes)
+    c.showPage()
+
+start(5, cream, ink, "Named instances")
+text(34, 82, "Select a preset to edit it online.", ink, 13)
+text(616, 82, "WILD      /      DROP      /      wght", ink, 11, True)
+for i, name in enumerate(["Gentle", "Melt", "Regular", "Wild", "Splash", "Bold"]):
+    axes = presets[name]
+    y = 107 + i * 128
+    rule(y, ink)
+    text(34, y + 22, name.upper(), ink, 11)
+    text(
+        616,
+        y + 22,
+        "%d          /          %d          /          %d" % axes,
+        ink,
+        11,
+        True,
+    )
+    show("stay CRAZY", 32, y + 80, 48, ink, 284, axes)
+    show("טיפ טיפה", 334, y + 80, 48, ink, 284, axes, align=1)
+    link(y, y + 125, axes)
+c.showPage()
+
+
+def grid(names, y, cols, step, sz, axes, color):
+    cell = 582 / cols
+    for i, n in enumerate(names):
+        show(
+            "",
+            34 + i % cols * cell,
+            y + i // cols * step,
+            sz,
+            color,
+            cell - 2,
+            axes,
+            align=0.5,
+            names=[n],
+        )
+
+
+latin = [
+    k
+    for k in sorted(cm)
+    if (192 <= k < 384 and k not in (215, 247)) or k in (536, 537, 538, 539)
+]
+hebrew = list(range(1488, 1515))
+others = sorted(set(cm) - set(latin) - set(hebrew))
+assert len(latin) + len(hebrew) + len(others) == 371
+start(6, cream, ink, "Character set    /    Regular")
+text(34, 82, "HEBREW    /    INCLUDING FINAL FORMS", ink)
+show("אבגדהוזחטיךכלםמןנסעףפץצקרשת", 34, 130, 32, ink, 582, on=False, align=0.5)
+rule(164, ink)
+text(34, 190, "BASIC LATIN, FIGURES AND SYMBOLS", ink)
+grid([cm[k] for k in others], 237, 14, 57, 32, presets["Regular"], ink)
+text(34, 855, "The two blank cells represent space and nonbreaking space.", ink, 10)
+c.showPage()
+
+start(7, cream, ink, "Extended Latin    /    Regular")
+show("Café  Ångström  Žluťoučký", 34, 114, 52, ink, 582, on=False, align=0.5)
+rule(162, ink)
+text(34, 189, "LATIN-1    /    LATIN EXTENDED-A    /    ROMANIAN COMMA FORMS", ink, 10)
+grid([cm[k] for k in latin], 235, 15, 49, 27, presets["Regular"], ink)
+c.showPage()
+
+start(8, ink, cream, "Contextual alternates")
+show("Drops", 30, 139, 82, blue, 397, presets["Splash"])
+text(616, 106, "89 ALTERNATES", cream, 12, True)
+text(
+    34,
+    216,
+    "With calt enabled, nearby letters help determine where drops appear.",
+    cream,
+    13,
+)
+text(34, 239, "Set Drops to zero to keep only the attached drips.", cream, 13)
+rule(263, cream)
+alts = [cm[k] + ".drop" for k in sorted(cm) if cm[k] + ".drop" in tt.getGlyphOrder()]
+assert len(alts) == 89
+grid(alts, 320, 12, 65, 33, presets["Splash"], blue)
+rule(823, cream)
+text(34, 856, "Try the three sliders at tiptipa.tombigel.com", lime, 15)
+link(829, 875, presets["Splash"])
 c.showPage()
 c.save()
+shutil.copyfile(root / "Tip-Tipa-Specimen.pdf", root / "docs/Tip-Tipa-Specimen.pdf")

@@ -1,0 +1,5 @@
+afdko==5.0.1
+fonttools==4.69.1
+skia-pathops==0.9.2
+uharfbuzz==0.57.0
+reportlab==4.4.9

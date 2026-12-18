@@ -35,34 +35,41 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
         xp = lo + xx[yy >= yy.max() - 1].mean()
         yp = yy.max() + gap + r
         inside |= ((x - xp) / r) ** 2 + ((y - yp) / (r * 1.26)) ** 2 < 1
-    d = blur(edt(inside) - edt(~inside), 2.4)
-    # Round off the meniscus near the silhouette, then shade its surface normals.
-    t = np.maximum(0, d)
-    height = np.sqrt(np.maximum(0, 43**2 - np.maximum(0, 43 - t) ** 2)) + t * 0.11
-    height = (
-        blur(height, 3)
-        + 0.65 * np.sin(x / 32 + y / 51)
-        + 0.55 * np.cos(y / 21 - x / 41)
-    )
+    # Inflate the outlines and let the suspended beads round out independently.
+    d = blur(edt(inside) - edt(~inside), 5) + 4
+    t = np.clip(d / 48, 0, 1)
+    h = 48 * np.sqrt(t * (2 - t))
+    height = blur(h, 5) * 0.63 + blur(h, 14) * 0.51
+    height += 1.4 * np.sin(x / 36 + y / 56) + 1.1 * np.cos(y / 29 - x / 57)
     gy, gx = np.gradient(height)
     nz = 1 / np.sqrt(1 + gx * gx + gy * gy)
     nx, ny = -gx * nz, -gy * nz
-    light = np.clip(0.68 * nz - 0.27 * nx - 0.65 * ny, 0, 1)
-    rim = (1 - nz) ** 2
-    fresnel = np.exp(-(((d - 5) / 3) ** 2))
-    f = np.clip(0.27 + 0.69 * light + 0.09 * np.sin(y / 70) + 0.22 * rim, 0, 1)
 
-    # Luminous core, darker liquid edges and two reflected studio strip lights.
     def tint(rgb, v):
         return v[..., None] * np.array(rgb)
 
-    rgb = tint([18, 83, 1], 1 - f) + tint([201, 255, 6], f**1.45)
-    rgb += tint([14, 55, 0], nz) + tint([152, 214, 5], fresnel)
-    shine = np.exp(-(((ny + 0.62) / 0.12) ** 2) - ((nx + 0.26) / 0.48) ** 2)
-    shine += 0.8 * np.exp(-(((ny - 0.73) / 0.115) ** 2) - ((nx - 0.24) / 0.44) ** 2)
-    shine += 0.65 * np.exp(-(((nx + 0.86) / 0.072) ** 2) - ((ny + 0.12) / 0.42) ** 2)
-    rgb += tint([174, 172, 242], shine) + tint([22, 40, 7], rim)
-    rgba = np.dstack((rgb, 255 * np.clip(d + 0.5, 0, 1)))
+    # Warm key from upper left and cool green light through the thin edges.
+    light = np.clip(0.60 * nz - 0.44 * nx - 0.71 * ny, 0, 1)
+    f = np.clip(0.09 + 0.86 * light + 0.06 * np.cos(y / 86), 0, 1)
+    rgb = tint([21, 70, 3], 1 - f) + tint([193, 252, 8], f)
+    rgb += tint([11, 34, 0], nz)
+    rgb += tint([68, 86, 2], np.exp(-(((d - 6) / 6) ** 2)) * np.maximum(ny, 0))
+
+    # A wide softbox, a small hard reflection, and a narrow bounce below.
+    soft = np.exp(-(((ny + 0.46) / 0.33) ** 2) - ((nx + 0.28) / 0.49) ** 2)
+    gloss = np.exp(-(((ny + 0.53) / 0.115) ** 2) - ((nx + 0.33) / 0.31) ** 2)
+    bead = np.exp(-(((ny + 0.28) / 0.075) ** 2) - ((nx + 0.61) / 0.105) ** 2)
+    bounce = np.exp(-(((ny - 0.72) / 0.09) ** 2) - ((nx - 0.38) / 0.31) ** 2)
+    rgb += tint([48, 48, 19], soft) + tint([176, 150, 232], gloss + bead)
+    rgb += tint([94, 130, 40], bounce)
+
+    # The deeper, offset underside catches a little reflected green.
+    under = np.roll(d, (11, 6), axis=(0, 1))
+    face = np.clip(d + 0.5, 0, 1)
+    rgb = rgb * face[..., None] + tint(
+        [36, 89, 2], (1 - face) * (0.73 + 0.23 * np.cos(d * 0.24))
+    )
+    rgba = np.dstack((rgb, 255 * np.clip(np.maximum(d, under) + 0.5, 0, 1)))
     result = Image.fromarray(np.uint8(np.clip(rgba, 0, 255)))
     result.resize((950, 350), Image.Resampling.LANCZOS).save(
         root / "docs" / f"title-{lang}.webp", quality=96

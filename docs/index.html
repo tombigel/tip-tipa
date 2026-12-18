@@ -17,15 +17,16 @@ a{color:inherit;text-underline-offset:.25em;padding:.5em 0}
 a:hover{color:#97e4ea}
 a:focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
 h1{font:normal min(8.2vw,5rem)/1.65 Tip,sans-serif;margin:1.5rem 0 .75rem;color:#d9f55d;font-variant-ligatures:no-contextual}
-[lang=he]{color:#ff98ac}
+h1 [lang=he]{color:#ff98ac}
 nav{justify-content:center;gap:.6rem 1.75rem;margin:1.5rem 0 2.5rem}
 .download{background:#d9f55d;color:#241733;text-decoration:none;font-weight:700;padding:.85rem 1.45rem;border-radius:2em}
 .download:hover{background:#97e4ea;color:#241733}
 section,footer,h1{border-top:1px solid #fff6e350}
 h1{padding-top:1.5rem;margin-top:0}
 h2{font:600 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0}
-p{margin:0;font:normal min(8.7vw,5.25rem)/1.7 Tip,sans-serif;font-feature-settings:"calt"}
-section{color:#d9f55d}
+p{margin:0;font:normal min(6vw,3.75rem)/1.7 Tip,sans-serif;font-feature-settings:"calt"}
+section{color:#d9f55d;padding:1rem 0;gap:0}
+h2{flex-basis:100%}
 section:nth-of-type(2){color:#97e4ea}
 section:nth-of-type(2) p{font-family:Melt,sans-serif}
 section:last-of-type{color:#ff98ac}
@@ -33,7 +34,8 @@ section:last-of-type p{font-family:Wild,sans-serif}
 @media(max-width:40rem){
   h1,section{flex-direction:column;gap:0}
   h1{font-size:14vw;line-height:1.5}
-  section{align-items:flex-start;padding:1rem 0 .3rem}
+  section{align-items:flex-start;padding-bottom:.5rem}
+  h2{flex-basis:auto}
   p{font-size:12vw;align-self:center}
   nav{margin:1rem 0 1.6rem}
 }
@@ -47,9 +49,9 @@ section:last-of-type p{font-family:Wild,sans-serif}
     <a class="download" href="https://github.com/tombigel/tip-tipa/releases/download/v1.000-preview.1/Tip-Tipa.zip">Download all 3 fonts ↓</a>
     <a href="https://github.com/tombigel/tip-tipa/releases/download/v1.000-preview.1/Tip-Tipa-Specimen.pdf">Full specimen (PDF)</a>
   </nav>
-  <section><h2>Regular</h2><p>stay CRAZY</p></section>
-  <section><h2>Melt</h2><p>stay CRAZY</p></section>
-  <section><h2>Wild</h2><p>stay CRAZY</p></section>
+  <section><h2>Regular</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
+  <section><h2>Melt</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
+  <section><h2>Wild</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
 </main>
 <footer><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
 </body>

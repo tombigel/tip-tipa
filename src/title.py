@@ -18,16 +18,19 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
             "--variations=wght=400,WILD=100,DROP=80",
             "--text=" + name,
             "--features=kern=1,calt=1",
-            "--font-size=400",
+            # Keep both scripts at one scale with the baseline at y=405.
+            "--font-size=368",
+            "--logical",
+            "--margin=0",
+            "--font-extents=405,295,0",
             "--background=none",
             "--output-format=png",
         ]
     )
     alpha = Image.open(BytesIO(raw)).convert("RGBA").getchannel("A")
-    mask = alpha.crop(alpha.getbbox())
-    mask.thumbnail((1830, 550), Image.Resampling.LANCZOS)
+    assert alpha.height == 700 and alpha.width <= 1900
     tile = Image.new("L", (1900, 700))
-    tile.paste(mask, (int(950 - mask.width / 2), 55))
+    tile.paste(alpha, ((tile.width - alpha.width) // 2, 0))
     inside = np.asarray(tile) > 127
     y, x = np.indices(inside.shape, dtype="f")
     # Use the variable font’s own detached drops.

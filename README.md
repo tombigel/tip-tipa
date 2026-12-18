@@ -6,7 +6,7 @@ A Latin and Hebrew display typeface by Tom Bigelajzen. The name means “a tiny 
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.000
+## Variable preview 2.001
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |

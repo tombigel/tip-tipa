@@ -210,7 +210,7 @@ def plan(p, anchors, c):
     return chosen
 
 
-def make(p, anchors, alt, advance, amount, bold_limit, c):
+def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
     pen = TTGlyphPen(None)
     p.draw(Cu2QuPen(pen, 1))
     count = len(pen.points)
@@ -489,6 +489,17 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
                 variations.append(
                     TupleVariation(support, [(0, 0)] * count + delta + [(0, 0)] * 4)
                 )
+    # Weight may expand laterally at the alignment zones, but never move
+    # the top of a cap, accent or Hebrew letter. Fade in vertical offsets
+    # away from the guides so inner edges still gain stroke weight.
+    if guides:
+
+        def scale(y):
+            distance = min(abs(y - guide) for guide in guides)
+            t = min(1, max(0, (distance - 24) / 95))
+            return t * t * (3 - 2 * t)
+
+        normals = [(nx, ny * scale(y)) for (nx, ny), (_, y) in zip(normals, base)]
     for side, dist in [(-1, -30), (1, 22)]:
         dist = min(bold_limit, round(dist * amount))
         shift = round(dist * 0.78)
@@ -545,6 +556,11 @@ def build():
             if p.contains((x, y))
         ]
         amount = 0 if c == chr(b.IRON) else 1 if base in data or c in tabular else 0.55
+        guides = ()
+        if c.isupper() or (len(c) == 1 and 1488 <= ord(c) <= 1514):
+            # Keep the underlying cap aligned even when a mark is taller.
+            stem = g.get(unicodedata.normalize("NFD", c)[0], p)
+            guides = (bottom, top, stem.bounds[1], stem.bounds[3])
         for alt in ([False, True] if c in ALTS else [False]):
             n = name + (".drop" if alt else "")
             glyphs[n], variations[n], metrics[n] = make(
@@ -555,6 +571,7 @@ def build():
                 amount,
                 {"s": 9, "e": 12}.get(base, 22),
                 base,
+                guides,
             )
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
@@ -569,8 +586,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.000",
-            uniqueFontIdentifier="2.000;TBIG;TipTipaVariable-Regular",
+            version="Version 2.001",
+            uniqueFontIdentifier="2.001;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -596,7 +613,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.0
+    fb.font["head"].fontRevision = 2.001
     fb.setupFvar(
         AXES,
         [

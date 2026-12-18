@@ -1,6 +1,6 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.000 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.001 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variable family can coexist with the 1.002 releases. The presets reinterpret the static designs from their original stroke skeletons.
 

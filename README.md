@@ -8,7 +8,7 @@ A dripping Latin and Hebrew display family by Tom Bigelajzen. The Hebrew name me
 
 ## Using the fonts
 
-Install the three OTF files for desktop use. For websites, use the full WOFF2 files in the ZIP and include OFL.txt. The smaller fonts under docs/ contain just the landing page characters. Try **Regular** for rounded letters with hanging drips, **Melt** for a lighter touch, or **Wild** for clusters of drips. Some applications list Melt and Wild as separate families.
+Install the three OTF files for desktop use. For websites, use the full WOFF2 files in the ZIP and include OFL.txt. The editable landing page uses the complete web fonts. Try **Regular** for rounded letters with hanging drips, **Melt** for a lighter touch, or **Wild** for clusters of drips. Some applications list Melt and Wild as separate families.
 
 Contextual Alternates (`calt`) add occasional detached drops. Try typing **CRAZY** and toggling the feature to see the R change. For single-piece fabrication, turn off contextual alternates and check the outlines for separate parts such as dots and accents.
 

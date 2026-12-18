@@ -6,9 +6,9 @@
 <title>Tip Tipa · טיפ טיפה — Tom Bigelajzen</title>
 <meta name="description" content="Preview and download Tip Tipa, a dripping display typeface for Latin and Hebrew in Regular, Melt and Wild.">
 <style>
-@font-face{font-family:Tip;src:url(Regular.woff2);font-display:swap}
-@font-face{font-family:Melt;src:url(Melt.woff2);font-display:swap}
-@font-face{font-family:Wild;src:url(Wild.woff2);font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-Regular.woff2);font-display:swap}
+@font-face{font-family:Melt;src:url(TipTipa-Melt.woff2);font-display:swap}
+@font-face{font-family:Wild;src:url(TipTipa-Wild.woff2);font-display:swap}
 *{box-sizing:border-box}
 body{background:#241733;color:#fff6e3;margin:0 auto;width:min(89%,54rem);font:1rem/1.5 system-ui,sans-serif}
 header,footer,nav,section,h1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
@@ -16,15 +16,19 @@ header,footer{padding:1.3rem 0;font-size:.9rem}
 a{color:inherit;text-underline-offset:.25em;padding:.5em 0}
 a:hover{color:#97e4ea}
 a:focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
-h1{font:normal min(8.2vw,5rem)/1.65 Tip,sans-serif;margin:1.5rem 0 .75rem;color:#d9f55d;font-variant-ligatures:no-contextual}
-h1 [lang=he]{color:#ff98ac}
-nav{justify-content:center;gap:.6rem 1.75rem;margin:1.5rem 0 2.5rem}
+h1{margin:0;gap:2%;padding:1.15rem 0 .35rem}
+h1 img{width:49%;height:auto;filter:drop-shadow(0 0 4px #aaff005e) drop-shadow(0 0 17px #90ff003b)}
+nav{justify-content:center;gap:.6rem 1.75rem;margin:.65rem 0 1.65rem}
 .download{background:#d9f55d;color:#241733;text-decoration:none;font-weight:700;padding:.85rem 1.45rem;border-radius:2em}
 .download:hover{background:#97e4ea;color:#241733}
 section,footer,h1{border-top:1px solid #fff6e350}
-h1{padding-top:1.5rem;margin-top:0}
+
 h2{font:600 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0}
-p{margin:0;font:normal min(6vw,3.75rem)/1.7 Tip,sans-serif;font-feature-settings:"calt"}
+p{margin:0;font:normal min(5.65vw,3.4rem)/1.7 Tip,sans-serif;font-feature-settings:"calt";
+  width:48%;min-height:1.7em;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;border-radius:.15em}
+p:hover{background:#fff6e30a}
+p:focus{outline:2px solid currentColor;outline-offset:3px;background:#fff6e310}
+.hint{font-size:.88rem;text-align:center;margin:0 0 .9rem;color:#ded3e9}
 section{color:#d9f55d;padding:1rem 0;gap:0}
 h2{flex-basis:100%}
 section:nth-of-type(2){color:#97e4ea}
@@ -33,10 +37,10 @@ section:last-of-type{color:#ff98ac}
 section:last-of-type p{font-family:Wild,sans-serif}
 @media(max-width:40rem){
   h1,section{flex-direction:column;gap:0}
-  h1{font-size:14vw;line-height:1.5}
+  h1 img{width:min(90%,24rem)}
   section{align-items:flex-start;padding-bottom:.5rem}
   h2{flex-basis:auto}
-  p{font-size:12vw;align-self:center}
+  p{font-size:11.6vw;width:100%;text-align:center;align-self:center}
   nav{margin:1rem 0 1.6rem}
 }
 </style>
@@ -44,14 +48,30 @@ section:last-of-type p{font-family:Wild,sans-serif}
 <body>
 <header><span>Tom Bigelajzen</span><span>Type specimen · Preview</span></header>
 <main>
-  <h1><span>Tip Tipa</span> <span lang="he" dir="rtl">טיפ טיפה</span></h1>
+  <h1>
+    <img src="title-en.webp" width="950" height="350" alt="Tip Tipa">
+    <img src="title-he.webp" width="950" height="350" alt="טיפ טיפה" lang="he" dir="rtl">
+  </h1>
   <nav aria-label="Downloads">
     <a class="download" href="https://github.com/tombigel/tip-tipa/releases/download/v1.001-preview.1/Tip-Tipa.zip">Download OTF + WOFF2 ↓</a>
     <a href="https://github.com/tombigel/tip-tipa/releases/download/v1.001-preview.1/Tip-Tipa-Specimen.pdf">Full specimen (PDF)</a>
   </nav>
-  <section><h2>Regular</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
-  <section><h2>Melt</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
-  <section><h2>Wild</h2><p>stay CRAZY</p><p lang="he" dir="rtl">טיפה משוגע</p></section>
+  <div class="hint">Click or tap any sample to edit it</div>
+  <section>
+    <h2>Regular</h2>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Regular English sample">Crazy Drops</p>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Regular">טיפה משוגע</p>
+  </section>
+  <section>
+    <h2>Melt</h2>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Melt English sample">Crazy Drops</p>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Melt">טיפה משוגע</p>
+  </section>
+  <section>
+    <h2>Wild</h2>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Wild English sample">Crazy Drops</p>
+    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Wild">טיפה משוגע</p>
+  </section>
 </main>
 <footer><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
 </body>

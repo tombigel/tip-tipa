@@ -2,7 +2,7 @@
 
 A Latin and Hebrew display typeface by Tom Bigelajzen. The name means “a tiny bit” in Hebrew and plays on טיפה, a drop.
 
-[Try the sliders](https://tiptipa.tombigel.com/) · [Download TTF + WOFF2](https://tiptipa.tombigel.com/Tip-Tipa-Variable.zip) · [Eight-page specimen](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
+[Try the sliders](https://tiptipa.tombigel.com/) · [Download TTF + WOFF2](https://tiptipa.tombigel.com/Tip-Tipa-Variable.zip) · [View specimen](https://tiptipa.tombigel.com/specimen.html) · [Download specimen PDF](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
@@ -34,7 +34,7 @@ python src/specimen.py
 python -m http.server 8000 --directory docs --bind 127.0.0.1
 ```
 
-The specimen uses HarfBuzz for shaping and draws variable outlines into the PDF. The live site is served from docs/. To regenerate the cover thumbnail with Poppler, run `pdftoppm -singlefile -scale-to 1000 -png Tip-Tipa-Specimen.pdf preview`.
+The specimen script generates both docs/specimen.html and the eight-page PDF from the same layout. HarfBuzz shapes the PDF outlines and measures the web samples. The HTML uses the variable webfont and draws isolated alternates and the soft hyphen as paths. The live site is served from docs/. To regenerate the cover thumbnail with Poppler, run `pdftoppm -singlefile -scale-to 1000 -png Tip-Tipa-Specimen.pdf preview`.
 
 To rebuild the legacy static fonts, run src/build.py, src/no_drops.py, src/check.py and src/webfonts.py with Python in that order.
 

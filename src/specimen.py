@@ -9,11 +9,13 @@ from reportlab.lib.colors import HexColor
 
 root = Path(__file__).resolve().parent.parent
 import shutil
+import specimen_web as web
 from functools import lru_cache
 
 face = hb.Face((root / "TipTipa-VF.ttf").read_bytes())
 tt = TTFont(root / "TipTipa-VF.ttf")
 cm = tt.getBestCmap()
+chars = {name: chr(cp) for cp, name in cm.items()}
 tags = ("WILD", "DROP", "wght")
 presets = {
     tt["name"].getDebugName(i.subfamilyNameID): tuple(
@@ -64,17 +66,20 @@ def fill(color):
 
 def text(x, y, s, color=ink, size=11, right=False):
     fill(color)
+    web.label(x, y, s, color, size, right)
     c.setFont("Helvetica-Bold", size)
     (c.drawRightString if right else c.drawString)(x, H - y, s)
 
 
 def rule(y, color):
     c.setStrokeColor(HexColor(color))
+    web.line(34, y, W - 34, color, 0.65)
     c.setLineWidth(0.65)
     c.line(34, H - y, W - 34, H - y)
 
 
 def start(i, bg, fg, heading):
+    web.start(i, bg)
     fill(bg)
     c.rect(0, 0, W, H, fill=1, stroke=0)
     c.bookmarkPage(str(i))
@@ -84,6 +89,7 @@ def start(i, bg, fg, heading):
     rule(48, fg)
     rule(884, fg)
     text(34, 907, "Tom Bigelajzen    /    tiptipa.tombigel.com", fg)
+    web.link(888, 918)
     c.linkURL(site, (34, 12, 272, 42), relative=0)
     text(W - 34, 907, "SIL Open Font License 1.1", fg, right=True)
 
@@ -105,6 +111,19 @@ def show(
         ]
     total = sum(v[1] for v in run)
     scale = min(sz / 1000, width / max(total, 1))
+    label = chars[names[0].removesuffix(".drop")] if names else s
+    web.sample(
+        label,
+        x + align * (width - total * scale),
+        y,
+        scale,
+        color,
+        axes,
+        on and not names,
+        gs,
+        names,
+        total,
+    )
     c.saveState()
     fill(color)
     c.translate(x + align * (width - total * scale), H - y)
@@ -123,6 +142,7 @@ def show(
 
 
 def link(y1, y2, axes):
+    web.link(y1, y2, axes)
     c.linkURL(
         site
         + "?"
@@ -133,6 +153,7 @@ def link(y1, y2, axes):
 
 
 def track(x, y, width, fraction, color, base):
+    web.track(x, y, width, fraction, color, base)
     c.setLineWidth(2.5)
     c.setStrokeColor(HexColor(base))
     c.line(x, H - y, x + width, H - y)
@@ -311,3 +332,5 @@ link(829, 875, presets["Splash"])
 c.showPage()
 c.save()
 shutil.copyfile(root / "Tip-Tipa-Specimen.pdf", root / "docs/Tip-Tipa-Specimen.pdf")
+
+web.save()

@@ -3,6 +3,7 @@
 import json, subprocess, unicodedata
 from zipfile import ZipFile, ZIP_DEFLATED
 from math import hypot
+from random import Random
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.cu2quPen import Cu2QuPen
@@ -54,23 +55,24 @@ def normal_offsets(glyph):
     return offsets
 
 
-def stream(x, y, tip, r):
-    # Clockwise overlapping quadratic contour. A retracted stream sits inside the stroke.
-    length = y - tip
+def stream(x, y, tip, r, neck):
+    # Bulb curvature follows its radius, independent of the length of the stem.
+    bulb = min(r * 1.08, (y - tip) * 0.285)
+    join = tip + 2.28 * bulb
     return [
-        (x - r, y),
-        (x + r, y),
-        (x + 0.48 * r, y - 0.35 * length),
-        (x + 0.62 * r, y - 0.54 * length),
-        (x + r, tip + 0.21 * length),
-        (x + r, tip + 0.16 * length),
+        (x - 0.95 * r, y),
+        (x + 0.95 * r, y),
+        (x + neck * r, join + 0.32 * (y - join)),
+        (x + neck * r, join),
+        (x + r, tip + 1.56 * bulb),
+        (x + r, tip + bulb),
         (x + r, tip),
         (x, tip),
         (x - r, tip),
-        (x - r, tip + 0.16 * length),
-        (x - r, tip + 0.21 * length),
-        (x - 0.62 * r, y - 0.54 * length),
-        (x - 0.48 * r, y - 0.35 * length),
+        (x - r, tip + bulb),
+        (x - r, tip + 1.56 * bulb),
+        (x - neck * r, join),
+        (x - neck * r, join + 0.32 * (y - join)),
     ]
 
 
@@ -143,13 +145,21 @@ def plan(p, anchors, c):
                 ):
                     sites.append(site(x, y, y - 135))
                     break
+    # Choose an off-centre interval for each satellite. Keep the same
+    # positions across masters so a drip grows from a stable attachment.
+    rng = Random(ord(c[0]) * 103)
     while len(chosen) < 3 and len(sites) > len(chosen):
+
+        requested = rng.randint(122, 305)
+        favor = rng.choice((-1, 1))
 
         def score(a):
             gap = min(abs(a[0] - u) for u, v, z in chosen)
             return (
-                min(gap, 210)
-                + (45 if a in sites[: len(anchors)] else 0)
+                min(gap, requested)
+                - 0.27 * max(0, gap - requested)
+                + favor * (a[0] - chosen[0][0]) * 0.048
+                + (16 if a in sites[: len(anchors)] else 0)
                 - max(0, a[1] - 200) * 0.15
             )
 
@@ -214,59 +224,91 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
 
     roots = [root(*site) for site in sites]
 
+    # A glyph-specific rhythm of long pulls, short beads and fine threads.
+    # The sample words get hand-spaced length and radius contrasts.
+    accents = {
+        "C": ((361, 46), (125, 34), (88, 24)),
+        "r": ((212, 52), (101, 26), (153, 30)),
+        "a": ((258, 29), (173, 56), (99, 23)),
+        "z": ((395, 37), (111, 30), (208, 48)),
+        "y": ((195, 43), (127, 26), (84, 22)),
+        "D": ((295, 56), (162, 29), (95, 25)),
+        "o": ((378, 35), (115, 29), (182, 50)),
+        "p": ((166, 35), (254, 46), (81, 24)),
+        "s": ((198, 52), (132, 25), (95, 30)),
+        "ט": ((281, 50), (125, 26), (91, 32)),
+        "י": ((192, 34), (88, 27), (112, 21)),
+        "פ": ((392, 38), (139, 42), (89, 22)),
+        "ה": ((204, 51), (116, 31), (160, 25)),
+        "מ": ((297, 31), (151, 49), (87, 22)),
+        "ש": ((379, 55), (128, 25), (211, 38)),
+        "ו": ((162, 34), (89, 21), (119, 23)),
+        "ג": ((296, 39), (156, 48), (99, 24)),
+        "ע": ((219, 55), (103, 30), (172, 24)),
+    }
+    rng = Random(seed + 571)
+    profile = accents.get(
+        c,
+        (
+            (rng.randint(185, 402), rng.randint(31, 58)),
+            (rng.randint(99, 252), rng.randint(25, 50)),
+            (rng.randint(79, 196), rng.randint(22, 43)),
+        ),
+    )
+    lean = [rng.uniform(-1, 1) for _ in sites]
+    necks = [rng.uniform(0.34, 0.52) for _ in sites]
+
     def jets(w, k):
         result = []
         for i, (x, edge, end) in enumerate(sites):
-            # Keep the upper shoulder embedded at every weight.
             center, start = roots[i]
             distance = min(
                 (abs(x - u) for j, (u, v, t) in enumerate(sites) if i != j), default=200
             )
-            radius = min((48, 39, 32)[i] + (seed * 7 + 3 * i) % 10, distance * 0.395)
+            goal, width = profile[i]
+            low = 82 + (seed * 13) % 57
             if i == 0:
-                length = (
-                    77
-                    + (seed * 13) % 57
-                    + w * 1.17
-                    + max(-20, min(32, (edge - end - 130) * 0.32))
-                )
+                length = low + (goal - low) * w / 100
             elif i == 1:
+                mid = min(goal, 85 + (seed * 19) % 98)
                 length = (
-                    (w / 50) * (108 + (seed * 19) % 83 + 55) - 55
-                    if w < 50
-                    else 108 + (seed * 19) % 83 + (w - 50) * 0.48
+                    (mid + 55) * w / 50 - 55
+                    if w <= 50
+                    else mid + (goal - mid) * (w - 50) / 50
                 )
             else:
-                length = (
-                    -48 if w <= 50 else -48 + (w - 50) / 50 * (135 + (seed * 17) % 73)
-                )
-            # Reserve room beneath long descenders for the largest droplets.
-            length = min(length, edge + 435)
+                length = -48 if w <= 50 else -48 + (goal + 48) * (w - 50) / 50
             active = min(1, max(0, (length + 48) / 125))
-            radius = (5 + (radius - 5) * active) * (1 + k * 0.12)
+            room = min(1, max(0, (distance - 65) / 135))
+            drift = lean[i] * room * w * 0.28
+            # Short heavy drips need room for a neck beneath the thicker stroke.
+            r = min((43 + (width - 43) * (0.4 + 0.006 * w)), distance * 0.36)
+            radius = (5 + (r - 5) * active) * (1 + k * 0.105)
+            if length >= 0:
+                length = min(
+                    edge + 435, max(length + k * 19, 2.92 * radius + max(0, k) * 23)
+                )
             tip = start - 7 if length < 0 else edge - length
-            shape = stream(x, start, tip, radius)
+            neck = necks[i] * (1 - 0.10 * max(0, k))
+            shape = stream(x, start, tip, radius, neck)
             for j, (u, v) in enumerate(shape):
-                taper = (0.45 if j in [0, 1, 2, 3, 11, 12] else 0.1) if k < 0 else 0.08
+                progress = min(1, (start - v) / max(1, start - tip) * 1.6) * active
+                taper = 0.3 if k < 0 and j in (0, 1, 2, 3, 11, 12) else 0
                 result.append(
                     (
                         round(
                             x
                             + (u - x) * (1 + taper * k)
-                            + (center - x)
-                            * (
-                                1
-                                - active
-                                * min(1, (start - v) / max(1, start - tip) * 1.6)
-                            )
+                            + (center - x) * (1 - progress)
+                            + drift * progress
                         ),
-                        round(v - k * active * min(13, (start - v) * 0.1)),
+                        round(v),
                     )
                 )
         return result
 
     def origin(w, k):
-        x = sites[0][0] if sites else advance // 2
+        x = jets(w, k)[7][0] if sites else advance // 2
         low = min([round(p.bounds[1]) - round(22 * k)] + [y for x, y in jets(w, k)])
         return round(x), low
 

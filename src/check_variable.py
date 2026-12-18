@@ -81,6 +81,18 @@ def check():
             if d == 0:
                 body = glyf[n]
                 idx = body.endPtsOfContours[-4] + 1
+                # Every mirrored pair along a stream must share the tip axis.
+                for i in range(3):
+                    start = idx + STREAM_POINTS * i
+                    pts = body.coordinates[start : start + STREAM_POINTS]
+                    axis = pts[STREAM_TIP][0]
+                    for j in range(1, STREAM_TIP + 1):
+                        left = pts[(STREAM_TIP + j) % STREAM_POINTS]
+                        right = pts[STREAM_TIP - j]
+                        assert (
+                            abs(left[0] + right[0] - 2 * axis) <= 1
+                            and left[1] == right[1]
+                        ), (n, w, a, i, j)
                 lengths = [
                     body.coordinates[idx + STREAM_POINTS * i][1]
                     - body.coordinates[idx + STREAM_POINTS * i + STREAM_TIP][1]

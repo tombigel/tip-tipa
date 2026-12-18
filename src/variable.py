@@ -202,6 +202,11 @@ def plan(p, anchors, c):
         if r - l < 280:
             x = round((l + r) / 2)
             chosen = [(x, y, z), (x - 58, y, y - 97), (x + 58, y, y - 60)]
+    # Hang the outer C drip from the underside, clear of the steep side.
+    if c == "C" and len(chosen) == 3:
+        i = min(range(3), key=lambda j: chosen[j][0])
+        target = chosen[i][0] + 78
+        chosen[i] = min(sites, key=lambda pt: abs(pt[0] - target) + max(0, pt[1] - 110))
     return chosen
 
 
@@ -239,16 +244,25 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
         )
         return min(
             valid,
-            key=lambda a: hypot(a[0] - x, a[1] - edge - 58),
+            key=lambda a: hypot(3 * (a[0] - x), a[1] - edge - 58),
             default=(x, edge + 55),
         )
 
-    roots = [root(*site) for site in sites]
+    # Measure from the actual lower edge under each embedded root.
+    # Keep its x coordinate fixed from the shoulder through the tip.
+    def vertical_site(site):
+        x, start = root(*site)
+        edge = start
+        while p.contains((x, edge - 4)):
+            edge -= 4
+        return round(x), edge, start
+
+    sites = [vertical_site(site) for site in sites]
 
     # A glyph-specific rhythm of long pulls, short beads and fine threads.
     # The sample words get hand-spaced length and radius contrasts.
     accents = {
-        "C": ((361, 46), (125, 34), (88, 24)),
+        "C": ((361, 46), (125, 34), (116, 24)),
         "r": ((212, 52), (101, 26), (153, 30)),
         "a": ((258, 29), (173, 56), (99, 23)),
         "z": ((395, 37), (111, 30), (208, 48)),
@@ -276,13 +290,14 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
             (rng.randint(79, 196), rng.randint(22, 43)),
         ),
     )
-    lean = [rng.uniform(-1, 1) for _ in sites]
+    # Preserve neck widths from the original set of profiles.
+    for _ in sites:
+        rng.random()
     necks = [rng.uniform(0.34, 0.52) for _ in sites]
 
     def jets(w, k):
         result = []
-        for i, (x, edge, end) in enumerate(sites):
-            center, start = roots[i]
+        for i, (x, edge, start) in enumerate(sites):
             distance = min(
                 (abs(x - u) for j, (u, v, t) in enumerate(sites) if i != j), default=200
             )
@@ -300,8 +315,6 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
             else:
                 length = -48 if w <= 50 else -48 + (goal + 48) * (w - 50) / 50
             active = min(1, max(0, (length + 48) / 125))
-            room = min(1, max(0, (distance - 65) / 135))
-            drift = lean[i] * room * w * 0.28
             # Short heavy drips need room for a neck beneath the thicker stroke.
             r = min((43 + (width - 43) * (0.4 + 0.006 * w)), max(16, distance * 0.36))
             radius = (5 + (r - 5) * active) * (1 + k * 0.105)
@@ -313,15 +326,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
             neck = necks[i] * (1 - 0.10 * max(0, k))
             light = 1 + 0.30 * min(k, 0)
             shape = stream(x, start, tip, radius, neck * light, 0.95 * light)
-            # End the lateral shift before the neck, preserving its tangent.
-            for j, (u, v) in enumerate(shape):
-                progress = 0 if j < 2 else active
-                result.append(
-                    (
-                        round(u + (center - x) * (1 - progress) + drift * progress),
-                        round(v),
-                    )
-                )
+            result.extend((x + round(u - x), round(v)) for u, v in shape)
         return result
 
     def origin(w, k):

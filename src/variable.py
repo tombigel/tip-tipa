@@ -55,31 +55,37 @@ def normal_offsets(glyph):
     return offsets
 
 
-STREAM_POINTS = 17
-STREAM_TIP = 9
+STREAM_POINTS = 21
+STREAM_TIP = 11
 
 
 def stream(x, y, tip, r, neck, shoulder):
-    # Two tangent quadratics ease each neck into the rounded bulb. The
-    # on-curve midpoint splits the two handles exactly, even after blending.
+    # Pendant liquid just before pinch-off. Let the thread flare into the
+    # lower bowl over a long slope. Two 45-degree arcs round each quadrant.
     height = y - tip
-    bulb = min(r * 1.08, height * 0.285)
-    reach = min(1, max(0, (height / r - 4) / 5))
-    join = tip + (2.28 + 0.86 * reach) * bulb
-    upper = join - (0.44 + 0.28 * reach) * bulb
-    lower = tip + (1.54 + 0.08 * reach) * bulb
+    reach = min(1, max(0, (height / r - 3.5) / 4.5))
+    radius = min(r * 1.08, height * 0.265)
+    depth = radius * (0.94 + 0.09 * reach)
+    join = tip + min(0.83 * height, (2.65 + 1.52 * reach) * radius)
+    waist = neck * (0.70 - 0.17 * reach) * r
+    upper = join - 0.19 * (join - tip - depth)
+    lower = tip + depth + 0.32 * (join - tip - depth)
+    mid = 0.70710678
+    handle = 0.41421356
 
     def flank(sign):
-        inner = x + sign * neck * r
-        outer = x + sign * r
+        inner = x + sign * waist
+        outer = x + sign * radius
         return [
-            (inner, join + 0.32 * (y - join)),
+            (inner, join + 0.42 * (y - join)),
             (inner, join),
             (inner, upper),
             ((inner + outer) / 2, (upper + lower) / 2),
             (outer, lower),
-            (outer, tip + bulb),
-            (outer, tip),
+            (outer, tip + depth),
+            (outer, tip + depth * (1 - handle)),
+            (x + sign * radius * mid, tip + depth * (1 - mid)),
+            (x + sign * radius * handle, tip),
         ]
 
     return [

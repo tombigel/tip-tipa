@@ -120,6 +120,7 @@ Object.assign(designs, {
 	9: ["M7 57 C32 66 46 48 46 22 C46 -8 0 -6 0 17 C0 38 29 41 45 25", 20],
 });
 function glyph(k) {
+	let anchors = [];
 	let [str, ...drops] = designs[k],
 		a = str.replace(/([MCL])/g, "$& ").split(" "),
 		segs = [],
@@ -246,7 +247,7 @@ function glyph(k) {
 			y = end - 1;
 			line(u, end, r + 1.25);
 		}
-	} else if (style === "Wild") {
+	} else if (style === "Wild" || style === "Variable") {
 		// Each drop has a horizontal position, tip center and optional anchor height.
 		const streams = {
 			A: "0:86 25:67:45 46:74 54:89",
@@ -341,6 +342,10 @@ function glyph(k) {
 		};
 		let jets = streams[k].split(" ").map((s) => s.split(":").map(Number));
 		for (let [u, end, start = 59] of jets) {
+			if (style === "Variable") {
+				anchors.push([149 + u * 10, 700 - start * 10, 700 - end * 10]);
+				continue;
+			}
 			const r = end >= 81 ? 4.1 : 3.55;
 			x = u;
 			y = start;
@@ -441,7 +446,7 @@ function glyph(k) {
 		path.push("Z");
 	}
 	if (!count) throw Error(k);
-	return [path.join(" "), max + 48];
+	return [path.join(" "), style === "Variable" ? anchors : max + 48];
 }
 console.log(
 	JSON.stringify(

@@ -52,7 +52,7 @@ def line(d, w=125):
     return draw(d, w)
 
 
-def symbols(g, style):
+def symbols(g, style, anchors=None):
     # Each row uses a shared cap-height grid. Stroke caps and joins are rounded.
     specs = {
         "`": (135, "M0 753L154 595"),
@@ -208,8 +208,11 @@ def symbols(g, style):
     g["."] = dot(0, 93, 94)
     g[":"] = merge(g["."], dot(0, 477, 94))
     g[";"] = merge(g[","], dot(68, 468, 94))
-    for c in jets:
-        g[c] = finish(c, g[c])
+    if anchors is not None:
+        anchors.update(jets)
+    else:
+        for c in jets:
+            g[c] = finish(c, g[c])
     for c, b in [("¡", "!"), ("¿", "?")]:
         g[c] = move(g[b], 0, 610, -1)
     g["·"] = dot(0, 332)

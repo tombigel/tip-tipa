@@ -1,99 +1,78 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tip Tipa · טיפ טיפה — Tom Bigelajzen</title>
-<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64">
-<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="favicon.png">
-<meta name="description" content="Preview and download Tip Tipa, a dripping display typeface for Latin and Hebrew in Regular, Melt and Wild.">
+<title>Tip Tipa Variable · טיפ טיפה — Tom Bigelajzen</title>
+<link rel="icon" href="favicon.svg">
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-Regular.woff2?v=1.002);font-display:swap}
-@font-face{font-family:Melt;src:url(TipTipa-Melt.woff2?v=1.002);font-display:swap}
-@font-face{font-family:Wild;src:url(TipTipa-Wild.woff2?v=1.002);font-display:swap}
-@font-face{font-family:RegularNoDrops;src:url(TipTipaNoDrops-Regular.woff2?v=1.002);font-display:swap}
-@font-face{font-family:MeltNoDrops;src:url(TipTipaNoDrops-Melt.woff2?v=1.002);font-display:swap}
-@font-face{font-family:WildNoDrops;src:url(TipTipaNoDrops-Wild.woff2?v=1.002);font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-VF.woff2) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
-body{background:#241733;color:#fff6e3;margin:0 auto;width:min(89%,54rem);font:1rem/1.5 system-ui,sans-serif}
-header,footer,nav,section,h1{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
-header,footer{padding:1.3rem 0;font-size:.9rem}
-a{color:inherit;text-underline-offset:.25em;padding:.5em 0}
-a:hover{color:#97e4ea}
-a:focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
-h1{margin:0;gap:2%;padding:1.15rem 0 .35rem}
-h1 img{width:49%;height:auto;filter:drop-shadow(0 5px 5px #10051dbc) drop-shadow(0 0 9px #9dff0014)}
-nav{justify-content:center;gap:.6rem 1.75rem;margin:.65rem 0 1.65rem}
-.download{background:#d9f55d;color:#241733;text-decoration:none;font-weight:700;padding:.85rem 1.45rem;border-radius:2em}
-.download:hover{background:#97e4ea;color:#241733}
-section,footer,h1{border-top:1px solid #fff6e350}
-
-h2{font:600 .85rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin:0}
-p{margin:0;font:normal min(5.65vw,3.4rem)/1.7 Tip,sans-serif;font-kerning:normal;font-feature-settings:"kern" 1,"calt" 1;
-  width:48%;min-height:1.7em;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;border-radius:.15em}
+body{background:#241733;color:#fff6e3;margin:auto;width:min(90%,62rem);font:1rem/1.5 system-ui,sans-serif}
+header,footer,h1,nav,.samples,.controls,label{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+header,footer{padding:1.2rem 0;font-size:.9rem}
+header,h1,footer{border-bottom:1px solid #fff6e340}
+h1{margin:0;padding:1rem 0;gap:0}
+img{width:49%;height:auto}
+.controls{align-items:start;padding:1.5rem 0 .8rem;gap:2rem}
+.controls div{flex:1;min-width:10rem}
+label{font-weight:650}
+output{font-variant-numeric:tabular-nums;color:var(--ink)}
+input{display:block;width:100%;margin:0;height:44px;cursor:pointer;accent-color:var(--ink)}
+nav{justify-content:start;gap:.5rem}
+button,a{color:inherit}
+button,.download{border:1px solid #fff6e360;border-radius:2rem;background:none;cursor:pointer;font:inherit;font-weight:550;padding:.6rem 1.15rem;min-height:44px}
+button:hover{border-color:#d9f55d}
+button[aria-pressed=true],.download{background:#d9f55d;color:#241733;text-decoration:none}
+:focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
+small{display:block;color:#ded3e9;font-size:.9rem;margin:1.5rem 0 .65rem}
+.samples{border-block:1px solid #fff6e340;align-items:start;padding:1.1rem 0}
+p{margin:0;min-height:1.8em;width:48%;font:400 min(5.55vw,3.75rem)/1.8 Tip,sans-serif;
+font-variation-settings:"wght" var(--weight,400),"WILD" var(--wild,40),"DROP" var(--drop,60);
+font-feature-settings:"kern" 1,"calt" 1;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;color:#d9f55d}
+p[dir=rtl]{color:#97e4ea}
 p:hover{background:#fff6e30a}
-p:focus{outline:2px solid currentColor;outline-offset:3px;background:#fff6e310}
-.hint{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;font-size:.88rem;margin-bottom:.45rem;color:#ded3e9}
-#drops{position:absolute;width:1px;height:1px;clip-path:inset(50%)}
-label{display:flex;align-items:center;gap:.65rem;min-height:44px;cursor:pointer;color:#fff6e3;font-weight:600}
-.track{display:flex;align-items:center;width:2.8rem;height:1.55rem;padding:.2rem;border-radius:2rem;background:#b6aabc}
-.track::after{content:"";width:1.15rem;height:1.15rem;border-radius:50%;background:#241733}
-#drops:checked + .hint .track{background:#d9f55d;justify-content:flex-end}
-#drops:focus-visible + .hint .track{outline:3px solid #ff98ac;outline-offset:4px}
-#drops:not(:checked) ~ section:first-of-type p{font-family:RegularNoDrops,sans-serif}
-#drops:not(:checked) ~ section:nth-of-type(2) p{font-family:MeltNoDrops,sans-serif}
-#drops:not(:checked) ~ section:last-of-type p{font-family:WildNoDrops,sans-serif}
-@media(forced-colors:active){.track{forced-color-adjust:none;border:1px solid CanvasText}}
-@media(max-width:26rem){.hint{justify-content:center;flex-direction:column}}
-section{color:#d9f55d;padding:1rem 0;gap:0}
-h2{flex-basis:100%}
-section:nth-of-type(2){color:#97e4ea}
-section:nth-of-type(2) p{font-family:Melt,sans-serif}
-section:last-of-type{color:#ff98ac}
-section:last-of-type p{font-family:Wild,sans-serif}
-@media(max-width:40rem){
-  h1,section{flex-direction:column;gap:0}
-  h1 img{width:min(90%,24rem)}
-  section{align-items:flex-start;padding-bottom:.5rem}
-  h2{flex-basis:auto}
-  p{font-size:11.6vw;width:100%;text-align:center;align-self:center}
-  nav{margin:1rem 0 1.6rem}
-}
+footer{border:0}
+@media(max-width:42rem){.controls{display:block;padding-top:1rem}p{width:100%;font-size:10vw;text-align:center}button{padding:.5rem .85rem}header{gap:.4rem}h1{justify-content:center}img{width:70%}}
 </style>
-</head>
-<body>
-<header><span>Tom Bigelajzen</span><span>Type specimen · 1.002</span></header>
+<header><span>Tom Bigelajzen</span><span>Tip Tipa Variable · 2.000 preview</span></header>
 <main>
-  <h1>
-    <img src="title-en.webp?v=1.002" width="950" height="350" alt="Tip Tipa">
-    <img src="title-he.webp?v=1.002" width="950" height="350" alt="טיפ טיפה" lang="he" dir="rtl">
-  </h1>
-  <nav aria-label="Downloads">
-    <a class="download" href="https://github.com/tombigel/tip-tipa/releases/download/v1.002-preview.2/Tip-Tipa.zip">Download OTF + WOFF2 ↓</a>
-    <a href="https://github.com/tombigel/tip-tipa/releases/download/v1.002-preview.2/Tip-Tipa-Specimen.pdf">Full specimen (PDF)</a>
-  </nav>
-  <input id="drops" type="checkbox" role="switch" checked>
-  <div class="hint">
-    <span>Click or tap any sample to edit it</span>
-    <label for="drops">Drops <span class="track" aria-hidden="true"></span></label>
-  </div>
-  <section>
-    <h2>Regular</h2>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Regular English sample">Crazy Drops</p>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Regular">טיפה משוגע</p>
-  </section>
-  <section>
-    <h2>Melt</h2>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Melt English sample">Crazy Drops</p>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Melt">טיפה משוגע</p>
-  </section>
-  <section>
-    <h2>Wild</h2>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" aria-label="Wild English sample">Crazy Drops</p>
-    <p contenteditable="plaintext-only" role="textbox" aria-multiline="true" spellcheck="false" lang="he" dir="rtl" aria-label="דוגמה בעברית Wild">טיפה משוגע</p>
-  </section>
+<h1><img src="title-en.webp" alt="Tip Tipa"><img src="title-he.webp" alt="טיפ טיפה" lang="he" dir="rtl"></h1>
+<div class="controls">
+<div style="--ink:#d9f55d"><label for="wild">Wildness <output for="wild">40</output></label><input type="range" id="wild" min="0" max="100" value="40"></div>
+<div style="--ink:#97e4ea"><label for="drop">Drops <output for="drop">60</output></label><input type="range" id="drop" min="0" max="100" value="60"></div>
+<div style="--ink:#ff98ac"><label for="weight">Weight <output for="weight">400</output></label><input type="range" id="weight" min="250" max="700" value="400"></div>
+</div>
+<nav aria-label="Variable font presets">
+<button data-axes="0 0 400">Clean</button>
+<button data-axes="23 40 400">Melt</button>
+<button data-axes="40 60 400" aria-pressed="true">Regular</button>
+<button data-axes="100 80 400">Wild</button>
+<button data-axes="40 60 250">Light</button>
+<button data-axes="40 60 700">Bold</button>
+</nav>
+<small>Type in either sample. Wildness shapes the hanging drips. Drops changes the size and distance of detached drops.</small>
+<div class="samples">
+<p role="textbox" aria-label="English sample" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false">Crazy Drops</p>
+<p role="textbox" aria-label="דוגמה בעברית" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false" lang="he" dir="rtl">טיפה משוגע</p>
+</div>
 </main>
-<footer><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
-</body>
+<footer><a class="download" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
+<script>
+const inputs = [...document.querySelectorAll('input')];
+const buttons = document.querySelectorAll('button');
+function update() {
+  const values = inputs.map(input => input.value).join(' ');
+  for (const input of inputs) {
+    document.documentElement.style.setProperty('--' + input.id, input.value);
+    document.querySelector('output[for="' + input.id + '"]').value = input.value;
+  }
+  for (const button of buttons) button.setAttribute('aria-pressed', String(values === button.dataset.axes));
+}
+for (const input of inputs) input.addEventListener('input', update);
+for (const button of buttons) button.addEventListener('click', () => {
+  button.dataset.axes.split(' ').forEach((value,i) => inputs[i].value = value);
+  update();
+});
+update();
+</script>
 </html>

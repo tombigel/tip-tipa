@@ -55,31 +55,46 @@ def normal_offsets(glyph):
     return offsets
 
 
-def stream(x, y, tip, r, neck):
-    # Bulb curvature follows its radius, independent of the length of the stem.
-    bulb = min(r * 1.08, (y - tip) * 0.285)
-    join = tip + 2.28 * bulb
+STREAM_POINTS = 17
+STREAM_TIP = 9
+
+
+def stream(x, y, tip, r, neck, shoulder):
+    # Two tangent quadratics ease each neck into the rounded bulb. The
+    # on-curve midpoint splits the two handles exactly, even after blending.
+    height = y - tip
+    bulb = min(r * 1.08, height * 0.285)
+    reach = min(1, max(0, (height / r - 4) / 5))
+    join = tip + (2.28 + 0.86 * reach) * bulb
+    upper = join - (0.44 + 0.28 * reach) * bulb
+    lower = tip + (1.54 + 0.08 * reach) * bulb
+
+    def flank(sign):
+        inner = x + sign * neck * r
+        outer = x + sign * r
+        return [
+            (inner, join + 0.32 * (y - join)),
+            (inner, join),
+            (inner, upper),
+            ((inner + outer) / 2, (upper + lower) / 2),
+            (outer, lower),
+            (outer, tip + bulb),
+            (outer, tip),
+        ]
+
     return [
-        (x - 0.95 * r, y),
-        (x + 0.95 * r, y),
-        (x + neck * r, join + 0.32 * (y - join)),
-        (x + neck * r, join),
-        (x + r, tip + 1.56 * bulb),
-        (x + r, tip + bulb),
-        (x + r, tip),
+        (x - shoulder * r, y),
+        (x + shoulder * r, y),
+        *flank(1),
         (x, tip),
-        (x - r, tip),
-        (x - r, tip + bulb),
-        (x - r, tip + 1.56 * bulb),
-        (x - neck * r, join),
-        (x - neck * r, join + 0.32 * (y - join)),
+        *reversed(flank(-1)),
     ]
 
 
 def curve(pen, pts):
     pen.moveTo(pts[0])
     pen.lineTo(pts[1])
-    for i in range(2, 12, 2):
+    for i in range(2, len(pts) - 1, 2):
         pen.qCurveTo(*pts[i : i + 2])
     pen.qCurveTo(pts[-1], pts[0])
     pen.closePath()
@@ -282,7 +297,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
             room = min(1, max(0, (distance - 65) / 135))
             drift = lean[i] * room * w * 0.28
             # Short heavy drips need room for a neck beneath the thicker stroke.
-            r = min((43 + (width - 43) * (0.4 + 0.006 * w)), distance * 0.36)
+            r = min((43 + (width - 43) * (0.4 + 0.006 * w)), max(16, distance * 0.36))
             radius = (5 + (r - 5) * active) * (1 + k * 0.105)
             if length >= 0:
                 length = min(
@@ -290,56 +305,113 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
                 )
             tip = start - 7 if length < 0 else edge - length
             neck = necks[i] * (1 - 0.10 * max(0, k))
-            shape = stream(x, start, tip, radius, neck)
+            light = 1 + 0.30 * min(k, 0)
+            shape = stream(x, start, tip, radius, neck * light, 0.95 * light)
+            # End the lateral shift before the neck, preserving its tangent.
             for j, (u, v) in enumerate(shape):
-                progress = min(1, (start - v) / max(1, start - tip) * 1.6) * active
-                taper = 0.3 if k < 0 and j in (0, 1, 2, 3, 11, 12) else 0
+                progress = 0 if j < 2 else active
                 result.append(
                     (
-                        round(
-                            x
-                            + (u - x) * (1 + taper * k)
-                            + (center - x) * (1 - progress)
-                            + drift * progress
-                        ),
+                        round(u + (center - x) * (1 - progress) + drift * progress),
                         round(v),
                     )
                 )
         return result
 
     def origin(w, k):
-        x = jets(w, k)[7][0] if sites else advance // 2
+        x = jets(w, k)[STREAM_TIP][0] if sites else advance // 2
         low = min([round(p.bounds[1]) - round(22 * k)] + [y for x, y in jets(w, k)])
         return round(x), low
 
+    # A separate seed keeps the attached streams unchanged. Gaps are measured
+    # down from the lowest ink so each trail follows its letter as WILD changes.
+    rain = Random(11731 + seed)
+    home = origin(40, 0)[0]
+    side = rain.choice((-1, 1))
+    if home < 175:
+        side = 1
+    if advance - home < 175:
+        side = -1
+    # Primary radius, fall, aspect, drift, companion offset, fall and radius.
+    trails = {
+        "C": (30, 96, 2.95, -12, -182, 39, 21),
+        "r": (48, 53, 2.91, 8, 131, 117, 24),
+        "a": (39, 68, 2.47, -5, 167, 32, 28),
+        "z": (28, 129, 3.18, 16, -188, 44, 40),
+        "D": (52, 42, 2.56, -9, 219, 105, 22),
+        "o": (33, 103, 2.65, 4, -121, 43, 20),
+        "p": (43, 60, 3.16, 8, 251, 34, 27),
+        "ט": (30, 39, 2.6, 6, 173, 105, 36),
+        "י": (24, 89, 3.6, -10, -100, 39, 16),
+        "פ": (36, 103, 2.86, -14, 204, 40, 23),
+        "מ": (39, 46, 2.65, 8, 211, 120, 29),
+        "ש": (52, 38, 2.58, 9, -162, 100, 19),
+        "ו": (29, 104, 3.15, -15, -110, 32, 20),
+        "ג": (44, 74, 2.98, 14, -238, 123, 26),
+    }
+    primary, fall, aspect, drift, spread, lag, companion = trails.get(
+        c,
+        (
+            rain.randint(26, 52),
+            rain.randint(34, 119),
+            rain.uniform(2.42, 3.28),
+            rain.randint(-16, 16),
+            side * rain.randint(119, 224),
+            rain.randint(31, 143),
+            rain.randint(17, 39),
+        ),
+    )
+    onset = rain.choice((60, 63, 66)) if c in SPARSE else rain.choice((76, 80, 84))
+    tilt = rain.uniform(-0.34, 0.34)
+    satellite_tilt = rain.uniform(-0.63, 0.63)
+    satellite_aspect = rain.uniform(2.22, 3.19)
+    spread = round(max(65 - home, min(advance - 65 - home, spread)))
+    # Restrict the horizontal drift in narrow glyphs.
+    if abs(spread - drift) < 102:
+        spread = 102 * (1 if home < advance / 2 else -1) + drift
+
     def beads(d, k):
-        side = 1 if origin(40, 0)[0] < advance / 2 else -1
-        size = 1 + 0.12 * k
-        r = (min(d, 25) * 1.72 + max(0, d - 25) * 0.17) * size
-        out = droplet(0, -39 - 0.36 * d, r)
-        onset = 60 if c in SPARSE else 76
-        t = max(0, (d - onset) / (100 - onset))
-        out += droplet(side * 126, -31 - 23 * t, 36 * size * t**0.7)
-        if c in "rRש7":
-            # A low, lobed splash under a few letters at the wettest end.
-            t = max(0, (d - 85) / 15) * size
-            out += [
-                (side * 147 + u * t, -241 + v * t)
-                for u, v in [
-                    (0, 9),
-                    (25, 46),
-                    (22, 10),
-                    (80, 25),
-                    (41, 0),
-                    (86, -19),
-                    (0, -18),
-                    (-76, -18),
-                    (-41, 0),
-                    (-72, 30),
-                    (-21, 11),
-                    (-28, 55),
-                ]
+        size = 1 + 0.115 * k
+        wet = d / 100
+
+        def bead(x, gap, r, ratio, shear):
+            # Keep a generous gap and stay inside the descender allowance.
+            height = min(r * ratio, 262 - gap)
+            return [
+                (x + u * r + shear * r * (1 + v / 2.8), -gap + v * height / 2.8)
+                for u, v in droplet(0, 0, 1)
             ]
+
+        r = primary * size * (min(1, d / 25) * 0.8 + wet * 0.2)
+        out = bead(drift * wet, fall * (0.78 + 0.22 * wet), r, aspect, tilt)
+        t = max(0, (d - onset) / (100 - onset))
+        out += bead(
+            spread,
+            lag * (0.82 + 0.18 * t),
+            companion * size * t**0.39,
+            satellite_aspect,
+            satellite_tilt,
+        )
+        if c in "rRש7":
+            # Offset, low splash. Its high lobe leans away from the main bead.
+            t = max(0, (d - 85) / 15) * size
+            direction = 1 if spread > 0 else -1
+            splash = direction * (146 if c in "r7" else 159)
+            for u, v in [
+                (0, 9),
+                (25, 46),
+                (22, 10),
+                (80, 25),
+                (41, 0),
+                (86, -19),
+                (0, -18),
+                (-76, -18),
+                (-41, 0),
+                (-72, 30),
+                (-21, 11),
+                (-28, 55),
+            ]:
+                out.append((splash + (u + 0.27 * v * direction) * t, -242 + v * t))
         return [(round(x), round(y)) for x, y in out]
 
     def ornaments(w, d, k):
@@ -351,9 +423,9 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
 
     default = ornaments(40, 60, 0)
     for i in range(len(sites)):
-        curve(pen, default[13 * i : 13 * i + 13])
+        curve(pen, default[STREAM_POINTS * i : STREAM_POINTS * (i + 1)])
     if alt:
-        tail = default[13 * len(sites) :]
+        tail = default[STREAM_POINTS * len(sites) :]
         for pts in (tail[:8], tail[8:16], tail[16:]):
             if not pts:
                 continue
@@ -377,7 +449,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c):
         locations = []
         knots = [(40, 60), (0, 60), (50, 60), (100, 60)]
         if alt:
-            knots += [(40, d) for d in [0, 25, 75, 76, 85, 100]]
+            knots += [(40, d) for d in sorted({0, 25, onset, 75, 85, 100} - {60})]
         for k in [0, -1, 1]:
             for w, d in knots:
                 locations.append(

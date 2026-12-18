@@ -5,7 +5,7 @@ from itertools import product
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
-from variable import AXES, ALTS, SPARSE, b
+from variable import STREAM_POINTS, STREAM_TIP, AXES, ALTS, SPARSE, b
 import pathops
 
 
@@ -82,8 +82,8 @@ def check():
                 body = glyf[n]
                 idx = body.endPtsOfContours[-4] + 1
                 lengths = [
-                    body.coordinates[idx + 13 * i][1]
-                    - body.coordinates[idx + 13 * i + 7][1]
+                    body.coordinates[idx + STREAM_POINTS * i][1]
+                    - body.coordinates[idx + STREAM_POINTS * i + STREAM_TIP][1]
                     for i in range(3)
                 ]
                 assert sum(length > 55 for length in lengths) == 1 + a // 50, (

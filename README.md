@@ -8,7 +8,7 @@ Tip Tipa was fully AI-generated under the creative direction of designer Tom Big
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.005
+## Variable preview 2.006
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |

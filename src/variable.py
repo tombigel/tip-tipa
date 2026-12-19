@@ -157,6 +157,9 @@ def plan(p, anchors, c):
 
     for point in anchors:
         sites.append(site(*point))
+    if c == "i":
+        # Keep both roots inside the narrow stem, independent of accent width.
+        return sorted(sites)
     chosen = [sites[0]]
     if c in ALTS:
         l, bottom, r, top = p.bounds
@@ -218,7 +221,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     sites = plan(p, anchors, c)
     seed = ord(c[0])
     if c in ALTS:
-        assert len(sites) == 3, (c, sites)
+        assert len(sites) == (2 if c == "i" else 3), (c, sites)
 
     # Anchor each root well inside the stroke, including on a sloped join.
     def root(x, edge, end):
@@ -268,6 +271,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     # A glyph-specific rhythm of long pulls, short beads and fine threads.
     # The sample words get hand-spaced length and radius contrasts.
     accents = {
+        "i": ((250, 32), (108, 21)),
         "C": ((361, 46), (125, 34), (116, 24)),
         "r": ((212, 52), (101, 26), (153, 30)),
         "a": ((258, 29), (173, 56), (99, 23)),
@@ -300,6 +304,9 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     for _ in sites:
         rng.random()
     necks = [rng.uniform(0.34, 0.52) for _ in sites]
+
+    if c == "i":
+        necks = [0.84, 0.74]
 
     def jets(w, k):
         result = []
@@ -683,8 +690,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.005",
-            uniqueFontIdentifier="2.005;TBIG;TipTipaVariable-Regular",
+            version="Version 2.006",
+            uniqueFontIdentifier="2.006;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -710,7 +717,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.005
+    fb.font["head"].fontRevision = 2.006
     fb.setupFvar(
         AXES,
         [

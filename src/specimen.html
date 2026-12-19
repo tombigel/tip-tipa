@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tip Tipa Variable · Specimen · טיפ טיפה</title>
 <link rel="icon" href="favicon.svg">
-<link rel="preload" href="TipTipa-VF.woff2?v=2.005" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="TipTipa-VF.woff2?v=2.006" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.005) format("woff2");font-weight:250 700;font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.006) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
-body{background:#191022;color:#fff6e3;max-width:54rem;margin:auto;font:1rem/1.5 system-ui,sans-serif}
+body{background:#191022;color:#fff6e3;width:min(96%,76rem);margin:auto;font:1rem/1.5 system-ui,sans-serif}
 header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:1rem;justify-content:space-between}
 h1{font-size:1.2rem;margin:0}
 a{color:inherit;text-underline-offset:.25em}
@@ -25,6 +25,10 @@ svg{display:block;width:100%;height:auto;font-family:Helvetica,Arial,sans-serif;
 rect{fill:transparent;stroke:transparent;stroke-width:2}
 svg a:hover rect,svg a:focus-visible rect{stroke:currentColor;fill:currentColor;fill-opacity:.07}
 #presets,#characters,#latin{color:#241733}
+@media screen and (min-width:84rem){
+ body{width:min(96%,144rem)}
+ main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1rem}
+}
 @media(max-width:40rem){h1{order:-1;width:100%}nav{justify-content:start}}
 @media print{header,nav,footer{display:none}section{margin:0;break-after:page}svg{print-color-adjust:exact}section:last-child{break-after:auto}}
 </style>

@@ -39,7 +39,7 @@ h2{font-size:1rem;margin:0}
 #info{color:#ded3e9;font-size:.9rem}
 .symbols{display:grid;grid-template-columns:repeat(19,1fr);gap:4px}
 .symbols button{border:0;border-radius:.4rem;padding:0;font-family:Tip,sans-serif;font-size:clamp(1.4rem,2.6vw,1.95rem);line-height:1.95;font-weight:400;color:#ff98ac}
-.symbols button:nth-child(n+25){color:#97e4ea}
+.symbols button:nth-child(n+26){color:#97e4ea}
 .symbols button:is(:hover,:focus-visible){background:#fff6e31a;color:#d9f55d}
 footer{border:0}
 @media(max-width:61rem){.symbols{grid-template-columns:repeat(13,1fr)}}
@@ -131,18 +131,18 @@ function insertSymbol(symbol) {
   selection.addRange(range);
   rememberCaret();
 }
-const symbols = '♡♥☆★✧✦❀✿○●□■△▲◇◆←↑→↓∞♪♫•' +
-  String.fromCodePoint(...Array.from({length:14}, (_, i) => 0xF8E0+i));
+const symbols = '♡♥☆★✧✦❀✿○●□■△▲◇◆←↑→↓∞♪♫•&' +
+  String.fromCodePoint(...Array.from({length:13}, (_, i) => 0xF8E1+i));
 const names = [
   'Hollow heart','Heart','Hollow star','Star','Hollow sparkle','Sparkle','Hollow flower','Flower',
   'Hollow circle','Circle','Hollow square','Square','Hollow triangle','Triangle','Hollow diamond','Diamond',
   'Left arrow','Up arrow','Right arrow','Down arrow','Infinity','Eighth note','Beamed eighth notes','Bullet',
-  'Iron','Dripping smile','Acid smiley','Acid heart','Hollow acid heart','Melting star',
+  'Ampersand','Dripping smile','Acid smiley','Acid heart','Hollow acid heart','Melting star',
   'Liquid drop','Hollow drop','Paint splat','Liquid crown','Dripping skull','Liquid sun','Melting peace','Dripping iron'
 ];
 [...symbols].forEach((symbol,i) => {
   const button = document.createElement('button');
-  const label = names[i] + ' · U+' + symbol.codePointAt(0).toString(16).toUpperCase();
+  const label = names[i] + ' · U+' + symbol.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
   button.textContent = symbol;
   button.setAttribute('aria-label', label);
   button.addEventListener('pointerenter', () => info.textContent = label);

@@ -354,7 +354,9 @@ def extend(g):
     )
 
 
-def features(f, cm, alts, style, sparse=None, symbols="", symbol_kerns=None):
+def features(
+    f, cm, alts, style, sparse=None, symbols="", symbol_kerns=None, hebrew_scale=1
+):
     def names(chars):
         return " ".join(cm[ord(c)] for c in chars)
 
@@ -467,6 +469,8 @@ def features(f, cm, alts, style, sparse=None, symbols="", symbol_kerns=None):
         # The first logical Hebrew glyph is on the right. Move its ink
         # with its advance, so the adjustment lands inside the pair.
         rtl = any(ud.bidirectional(c) == "R" for c in (a[0], b[0]))
+        if rtl:
+            v = round(v * hebrew_scale)
         value = f"<{v} 0 {v} 0>" if rtl else str(v)
         fea += f"pos {kernclass(a)} {kernclass(b)} {value};\n"
     fea += "} kern;"

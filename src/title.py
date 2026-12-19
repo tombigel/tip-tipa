@@ -10,6 +10,7 @@ from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as blur
 from PIL import Image
 
 root = Path(__file__).resolve().parent.parent
+options = subprocess.check_output(["hb-view", "--help-all"], text=True)
 for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
     raw = subprocess.check_output(
         [
@@ -20,10 +21,10 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
             "--features=kern=1,calt=1",
             # Keep both scripts at one scale with the baseline at y=405.
             "--font-size=368",
-            "--logical",
+            *(["--logical"] if "--logical" in options else []),
             "--margin=0",
             "--font-extents=405,295,0",
-            "--background=none",
+            "--background=00000000",
             "--output-format=png",
         ]
     )

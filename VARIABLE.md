@@ -1,8 +1,10 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.008 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.009 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 Tip Tipa was designed with AI under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
+
+Hebrew letters have a median body height of 690 units alongside 798-unit Latin capitals. The outlines, drips, spacing and Hebrew kerning scale together.
 
 Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variable family can coexist with the 1.002 releases. The presets reinterpret the static designs from their original stroke skeletons.
 

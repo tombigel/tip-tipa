@@ -42,7 +42,7 @@ def fonts(axes):
 pdfmetrics.registerFont(PDFTrueType("VeraBold", "VeraBd.ttf"))
 W, H = 650, 930
 c = Canvas(str(root / "Tip-Tipa-Specimen.pdf"), pagesize=(W, H), pageCompression=1)
-c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.008")
+c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.009")
 c.setAuthor("Tom Bigelajzen")
 ink = "#241733"
 cream = "#FFF6E3"
@@ -180,7 +180,7 @@ def pair(y, axes, color):
     show(HEBREW, 34, y + 99, 26, color, 582, axes, align=1)
 
 
-start(1, ink, cream, "2.008    /    Design preview")
+start(1, ink, cream, "2.009    /    Design preview")
 show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
 text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)

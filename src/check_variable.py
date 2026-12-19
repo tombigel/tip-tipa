@@ -1,6 +1,7 @@
 """Verify axis coverage, bilingual shaping, extrema and interpolated outlines."""
 
 from io import BytesIO
+from statistics import median
 from itertools import product
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
@@ -37,6 +38,10 @@ def check_heights(vf):
             yield name, pen.bounds[3]
 
     regular = dict(tops(400))
+    cmap = vf.getBestCmap()
+    # Exclude lamed and final forms when measuring the Hebrew body.
+    body = [regular[cmap[ord(c)]] for c in "אבגדהוזחטיכמנסעפצקרשת"]
+    assert abs(median(body) - 690) <= 0.5, median(body)
     for w in (250, 325, 375, 450, 550, 625, 700):
         for n, y in tops(w):
             assert abs(y - regular[n]) <= 0.5, (w, n, y, regular[n])

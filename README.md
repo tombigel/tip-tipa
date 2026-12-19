@@ -8,7 +8,7 @@ Tip Tipa was designed with AI under the creative direction of designer Tom Bigel
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.008
+## Variable preview 2.009
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |

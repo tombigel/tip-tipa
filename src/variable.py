@@ -14,6 +14,7 @@ import build as b
 import ornaments
 from fontTools.ttLib.tables.ttProgram import Program
 
+HEBREW_SCALE = 690 / 760
 AXES = [
     ("wght", 250, 400, 700, "Weight"),
     ("WILD", 0, 40, 100, "Wildness"),
@@ -488,11 +489,29 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
                 out.append((splash + (u + 0.27 * v * direction) * t, -242 + v * t))
         return [(round(x), round(y)) for x, y in out]
 
+    hebrew = "א" <= c <= "ת"
+
+    def scaled(value):
+        return round(value * HEBREW_SCALE)
+
     def decoration(w, d, k):
         pts = jets(w, k)
+        if hebrew:
+            # Round each master before computing deltas so retracted drops
+            # collapse exactly. Keep mirrored points centered on each tip.
+            for i in range(0, len(pts), STREAM_POINTS):
+                axis = pts[i + STREAM_TIP][0]
+                pts[i:i + STREAM_POINTS] = [
+                    (scaled(axis) + scaled(x - axis), scaled(y))
+                    for x, y in pts[i:i + STREAM_POINTS]
+                ]
         if alt:
             x, y = origin(w, k)
-            pts.extend((x + u, y + v) for u, v in beads(d, k))
+            drops = beads(d, k)
+            if hebrew:
+                x, y = scaled(x), scaled(y)
+                drops = [(scaled(u), scaled(v)) for u, v in drops]
+            pts.extend((x + u, y + v) for u, v in drops)
         return pts
 
     default = decoration(40, 60, 0)
@@ -583,10 +602,19 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
         var.coordinates[:count] = [
             (shift + round(dist * nx), round(dist * ny)) for nx, ny in normals
         ]
+        if hebrew:
+            var.coordinates[:count] = [
+                (scaled(x), scaled(y)) for x, y in var.coordinates[:count]
+            ]
+            shift = scaled(shift)
         var.coordinates[count:-4] = [
             (x + shift, y) for x, y in var.coordinates[count:-4]
         ]
         var.coordinates[-3] = (shift * 2, 0)
+    if hebrew:
+        glyph.coordinates[:count] = [(scaled(x), scaled(y)) for x, y in base[:count]]
+        glyph.recalcBounds(None)
+        advance = scaled(advance)
     return glyph, variations, (advance, getattr(glyph, "xMin", 0))
 
 
@@ -703,8 +731,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.008",
-            uniqueFontIdentifier="2.008;TBIG;TipTipaVariable-Regular",
+            version="Version 2.009",
+            uniqueFontIdentifier="2.009;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -730,7 +758,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.008
+    fb.font["head"].fontRevision = 2.009
     fb.setupFvar(
         AXES,
         [
@@ -766,6 +794,7 @@ def build():
         "Wild",
         sparse=SPARSE,
         symbols=ornaments.LIQUID,
+        hebrew_scale=HEBREW_SCALE,
         symbol_kerns=ornaments.kern_pairs,
     )
     table = fb.font["GSUB"].table

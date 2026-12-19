@@ -1,6 +1,6 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.001 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.005 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 Tip Tipa was fully AI-generated under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
 
@@ -28,7 +28,33 @@ Try CRAZY and טיפה משוגע with contextual alternates enabled. The origin
 }
 ```
 
-The 371 encoded characters match the static release. The axes are most expressive on the core alphabets and digits. Some special letters, below-mark combinations and symbols have no streams. The logo stays fixed. Kerning uses the Wild spacing pairs throughout. The TrueType outlines are unhinted. Check small counters, spacing and accents before production. For fabrication, instantiate at the desired settings and union overlapping contours before extrusion.
+The 408 encoded characters include all 371 from the static release. The axes are most expressive on the core alphabets and digits. Some special letters, below-mark combinations and symbols have no streams. Kerning includes the Wild letter pairs and additional pairs for symbols in Latin and Hebrew. Selective TrueType hints align horizontal edges on squares, triangles, horizontal arrows and the styled iron at 16–48 pixels per em. Curved outlines and drips remain unhinted. Check small counters, spacing and accents before production. For fabrication, instantiate at the desired settings and union overlapping contours before extrusion.
+
+## Symbols
+
+The variable release adds 24 standard monochrome symbols. Use plain text presentation when a keyboard also offers a color emoji.
+
+```
+♡ ♥ ☆ ★ ✧ ✦ ❀ ✿
+○ ● □ ■ △ ▲ ◇ ◆
+← ↑ → ↓ ∞ ♪ ♫ •
+```
+
+The remaining designs use the Unicode Private Use Area. Choose Tip Tipa Variable and insert by code point or copy from the HTML character chart on page 6.
+
+| Code | Design | Code | Design |
+| --- | --- | --- | --- |
+| U+F8E0 | Original iron | U+F8E7 | Hollow drop |
+| U+F8E1 | Dripping smile | U+F8E8 | Paint splat |
+| U+F8E2 | Acid smiley | U+F8E9 | Liquid crown |
+| U+F8E3 | Acid heart | U+F8EA | Dripping skull |
+| U+F8E4 | Hollow acid heart | U+F8EB | Liquid sun |
+| U+F8E5 | Melting star | U+F8EC | Melting peace |
+| U+F8E6 | Liquid drop | U+F8ED | Dripping iron |
+
+The thin iron (U+F8E0) stays fixed. The solid and hollow water drops (U+F8E6 and U+F8E7) vary only in weight. The other 35 symbols, including the rounded iron (U+F8ED), respond to all three axes.
+
+Weight changes stroke thickness. Wildness grows attached streams. With contextual alternates enabled, Drops adds detached droplets even to an isolated symbol. Consecutive symbols alternate between shedding and retaining their drops. For a single connected symbol, set Drops to zero, union the outlines and verify the narrowest joins at print size.
 
 ## Building
 

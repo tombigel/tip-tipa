@@ -354,7 +354,7 @@ def extend(g):
     )
 
 
-def features(f, cm, alts, style, sparse=None):
+def features(f, cm, alts, style, sparse=None, symbols="", symbol_kerns=None):
     def names(chars):
         return " ".join(cm[ord(c)] for c in chars)
 
@@ -377,6 +377,18 @@ def features(f, cm, alts, style, sparse=None):
         fea += f"@more = [{names(alts)}]; @allDrops = [{alternates(alts)}];"
     fea += f"""
  feature calt {{
+ """
+    if symbols:
+        # An isolated symbol can shed drops. Break up strings of ornaments.
+        fea += f"""
+        lookup Symbols {{
+          @symbols = [{names(symbols)}];
+          @wet = [{alternates(symbols)}];
+          ignore sub @wet @symbols';
+          sub @symbols' by @wet;
+        }} Symbols;
+        """
+    fea += f"""
  lookup Sparse {{
  ignore sub {ignore};
  sub @plain @selected' @plain {'@plain' if style!='Wild' else ''} by @drops;
@@ -402,7 +414,7 @@ def features(f, cm, alts, style, sparse=None):
         return (
             "["
             + " ".join(
-                cm[ord(c)] + (" " + cm[ord(c)] + ".drop" if c in alts else "")
+                cm[ord(c)] + (" " + cm[ord(c)] + ".drop" if c in alts or c in symbols else "")
                 for c in chars
             )
             + "]"
@@ -449,10 +461,13 @@ def features(f, cm, alts, style, sparse=None):
         ("וי", "כ", -55),
         ("וי", "ב", -80),
     ]
+    if symbol_kerns:
+        pairs.extend(symbol_kerns(capitals_a))
     for a, b, v in pairs:
         # The first logical Hebrew glyph is on the right. Move its ink
         # with its advance, so the adjustment lands inside the pair.
-        value = f"<{v} 0 {v} 0>" if ud.bidirectional(a[0]) == "R" else str(v)
+        rtl = any(ud.bidirectional(c) == "R" for c in (a[0], b[0]))
+        value = f"<{v} 0 {v} 0>" if rtl else str(v)
         fea += f"pos {kernclass(a)} {kernclass(b)} {value};\n"
     fea += "} kern;"
     addOpenTypeFeaturesFromString(f, fea)

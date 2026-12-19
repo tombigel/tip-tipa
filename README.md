@@ -8,7 +8,7 @@ Tip Tipa was fully AI-generated under the creative direction of designer Tom Big
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.001
+## Variable preview 2.005
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |
@@ -16,9 +16,11 @@ Tip Tipa was fully AI-generated under the creative direction of designer Tom Big
 | Drops (`DROP`) | 0–100 | 60 | Detached droplets, pairs and small splashes |
 | Weight (`wght`) | 250–700 | 400 | Stroke weight, spacing and drip thickness |
 
-Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 371 encoded characters and 89 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. Hebrew vowel points are outside this preview.
+Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 408 encoded characters and 124 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. Hebrew vowel points are outside this preview.
 
 Install TipTipa-VF.ttf on desktop. For the web, see the [WOFF2 example and design notes](VARIABLE.md). Enable contextual alternates (`calt`) to see detached drops. For fabrication, set Drops to zero, convert the instance to paths and union overlapping outlines. Check dots and accents for separate parts. Test the intended size and material before production.
+
+See the [symbol list and private-use codes](VARIABLE.md#symbols) for the 24 monochrome symbols and 13 new custom designs.
 
 The [earlier static families](https://github.com/tombigel/tip-tipa/releases/tag/v1.002-preview.2) remain available.
 

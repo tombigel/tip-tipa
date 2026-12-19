@@ -5,6 +5,10 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 import uharfbuzz as hb
 from reportlab.pdfgen.canvas import Canvas
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont as PDFTrueType
+from build import IRON
+from ornaments import STANDARD, ORIGINALS
 from reportlab.lib.colors import HexColor
 
 root = Path(__file__).resolve().parent.parent
@@ -34,9 +38,11 @@ def fonts(axes):
     return font, tt.getGlyphSet(location=location)
 
 
+# Embed ReportLab's bundled label font so viewers use the same advances.
+pdfmetrics.registerFont(PDFTrueType("VeraBold", "VeraBd.ttf"))
 W, H = 650, 930
 c = Canvas(str(root / "Tip-Tipa-Specimen.pdf"), pagesize=(W, H), pageCompression=1)
-c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.001")
+c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.005")
 c.setAuthor("Tom Bigelajzen")
 ink = "#241733"
 cream = "#FFF6E3"
@@ -67,7 +73,7 @@ def fill(color):
 def text(x, y, s, color=ink, size=11, right=False):
     fill(color)
     web.label(x, y, s, color, size, right)
-    c.setFont("Helvetica-Bold", size)
+    c.setFont("VeraBold", size * 0.94)
     (c.drawRightString if right else c.drawString)(x, H - y, s)
 
 
@@ -168,7 +174,7 @@ def pair(y, axes, color, size=42):
     show("טיפה משוגע", 333, y, size, color, 285, axes, align=1)
 
 
-start(1, ink, cream, "2.001    /    Design preview")
+start(1, ink, cream, "2.005    /    Design preview")
 show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
 text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
@@ -300,15 +306,20 @@ latin = [
     if (192 <= k < 384 and k not in (215, 247)) or k in (536, 537, 538, 539)
 ]
 hebrew = list(range(1488, 1515))
-others = sorted(set(cm) - set(latin) - set(hebrew))
-assert len(latin) + len(hebrew) + len(others) == 371
+symbols = list(map(ord, STANDARD + chr(IRON) + ORIGINALS))
+others = sorted(set(cm) - set(latin) - set(hebrew) - set(symbols))
+assert len(latin) + len(hebrew) + len(others) + len(symbols) == 408
 start(6, cream, ink, "Character set    /    Regular")
 text(34, 82, "HEBREW    /    INCLUDING FINAL FORMS", ink)
 show("אבגדהוזחטיךכלםמןנסעףפץצקרשת", 34, 130, 32, ink, 582, on=False, align=0.5)
 rule(164, ink)
 text(34, 190, "BASIC LATIN, FIGURES AND SYMBOLS", ink)
-grid([cm[k] for k in others], 237, 14, 57, 32, presets["Regular"], ink)
-text(34, 855, "The two blank cells represent space and nonbreaking space.", ink, 10)
+grid([cm[k] for k in others], 226, 15, 43, 28, presets["Regular"], ink)
+text(34, 646, "The two blank cells represent space and nonbreaking space.", ink, 10)
+rule(665, ink)
+text(34, 690, "SYMBOLS    /    STANDARD + PRIVATE USE", ink)
+grid([cm[k] for k in symbols], 735, 13, 49, 32, presets["Regular"], ink)
+text(34, 864, "35 symbols use all three axes. The two water drops vary in weight only. The thin iron stays fixed.", ink, 10)
 c.showPage()
 
 start(7, cream, ink, "Extended Latin    /    Regular")
@@ -320,19 +331,19 @@ c.showPage()
 
 start(8, ink, cream, "Contextual alternates")
 show("Drops", 30, 139, 82, blue, 397, presets["Splash"])
-text(616, 106, "89 ALTERNATES", cream, 12, True)
+text(616, 106, "124 ALTERNATES", cream, 12, True)
 text(
     34,
     216,
-    "With calt enabled, nearby letters help determine where drops appear.",
+    "With calt enabled, even a single symbol can shed drops.",
     cream,
     13,
 )
 text(34, 239, "Set Drops to zero to keep only the attached drips.", cream, 13)
 rule(263, cream)
 alts = [cm[k] + ".drop" for k in sorted(cm) if cm[k] + ".drop" in tt.getGlyphOrder()]
-assert len(alts) == 89
-grid(alts, 320, 12, 65, 33, presets["Splash"], blue)
+assert len(alts) == 124
+grid(alts, 313, 14, 58, 31, presets["Splash"], blue)
 rule(823, cream)
 text(34, 856, "Try the three sliders at tiptipa.tombigel.com", lime, 15)
 link(829, 875, presets["Splash"])

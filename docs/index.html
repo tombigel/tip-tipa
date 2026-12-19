@@ -6,7 +6,7 @@
 <meta name="description" content="Try Tip Tipa Variable in English and Hebrew. Adjust Wildness, Drops and Weight and download the open-source font by Tom Bigelajzen.">
 <link rel="icon" href="favicon.svg">
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.001.1) format("woff2");font-weight:250 700;font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.005) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
 body{background:#241733;color:#fff6e3;margin:auto;width:min(90%,62rem);font:1rem/1.5 system-ui,sans-serif}
 header,footer,h1,nav,.samples,.controls,label{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
@@ -28,14 +28,25 @@ button[aria-pressed=true],.download{background:#d9f55d;color:#241733;text-decora
 small{display:block;color:#ded3e9;font-size:.9rem;margin:1.5rem 0 .65rem}
 .samples{border-block:1px solid #fff6e340;align-items:start;padding:1.1rem 0}
 p{margin:0;min-height:1.8em;width:48%;font:400 min(5.35vw,3.75rem)/1.8 Tip,sans-serif;
+overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;color:#d9f55d}
+p,.symbols button{
 font-variation-settings:"wght" var(--weight,400),"WILD" var(--wild,40),"DROP" var(--drop,60);
-font-feature-settings:"kern" 1,"calt" 1;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;color:#d9f55d}
+font-feature-settings:"kern" 1,"calt" 1;font-variant-emoji:text}
 p[dir=rtl]{color:#97e4ea}
 p:hover{background:#fff6e30a}
+.symbol-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem;margin:1.25rem 0 .5rem}
+h2{font-size:1rem;margin:0}
+#info{color:#ded3e9;font-size:.9rem}
+.symbols{display:grid;grid-template-columns:repeat(19,1fr);gap:4px}
+.symbols button{border:0;border-radius:.4rem;padding:0;font-family:Tip,sans-serif;font-size:clamp(1.4rem,2.6vw,1.95rem);line-height:1.95;font-weight:400;color:#ff98ac}
+.symbols button:nth-child(n+25){color:#97e4ea}
+.symbols button:is(:hover,:focus-visible){background:#fff6e31a;color:#d9f55d}
 footer{border:0}
+@media(max-width:61rem){.symbols{grid-template-columns:repeat(13,1fr)}}
+@media(max-width:42rem){.symbol-heading{display:block}#info{display:block;min-height:1.5em}.symbols{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}}
 @media(max-width:42rem){.controls{display:block;padding-top:1rem}p{width:100%;font-size:10vw;text-align:center}button{padding:.5rem .85rem}header{gap:.4rem}h1{justify-content:center}img{width:70%}}
 </style>
-<header><span>Tom Bigelajzen</span><span>Tip Tipa Variable · 2.001 preview</span></header>
+<header><span>Tom Bigelajzen</span><span>Tip Tipa Variable · 2.005 preview</span></header>
 <main>
 <h1><img src="title-en.webp?v=2.001.2" alt="Tip Tipa"><img src="title-he.webp?v=2.001.2" alt="טיפ טיפה" lang="he" dir="rtl"></h1>
 <div class="controls">
@@ -56,12 +67,16 @@ footer{border:0}
 <p role="textbox" aria-label="English sample" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false">Crazy Drops</p>
 <p role="textbox" aria-label="דוגמה בעברית" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false" lang="he" dir="rtl">טיפה משוגע</p>
 </div>
+<section aria-labelledby="symbols-title">
+<div class="symbol-heading"><h2 id="symbols-title">Insert a symbol</h2><span id="info">Choose a spot in either sample first.</span></div>
+<div class="symbols"></div>
+</section>
 <small>Tip Tipa was fully AI-generated under the creative direction of designer Tom Bigelajzen.</small>
 </main>
-<footer><a class="download" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="specimen.html">View specimen</a><a href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub ↗</a></footer>
+<footer><a class="download" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="specimen.html">View specimen</a><a href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a><a href="OFL.txt">SIL Open Font License 1.1</a><a href="https://github.com/tombigel/tip-tipa">GitHub</a></footer>
 <script>
 const inputs = [...document.querySelectorAll('input')];
-const buttons = document.querySelectorAll('button');
+const buttons = document.querySelectorAll('button[data-axes]');
 const settings = new URLSearchParams(window.location.search);
 for (const input of inputs) {
   const value = settings.get(input.id);
@@ -81,5 +96,62 @@ for (const button of buttons) button.addEventListener('click', () => {
   update();
 });
 update();
+
+const samples = [...document.querySelectorAll('.samples p')];
+const palette = document.querySelector('.symbols');
+const info = document.querySelector('#info');
+const hint = info.textContent;
+let target = samples[0];
+let caret;
+function rememberCaret() {
+  const selection = getSelection();
+  if (!selection.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  const sample = samples.find(el => el.contains(range.commonAncestorContainer));
+  if (sample) {
+    target = sample;
+    caret = range.cloneRange();
+  }
+}
+document.addEventListener('selectionchange', rememberCaret);
+function insertSymbol(symbol) {
+  const range = caret || document.createRange();
+  if (!caret) {
+    range.selectNodeContents(target);
+    range.collapse(false);
+  }
+  target.focus({preventScroll:true});
+  range.deleteContents();
+  const node = document.createTextNode(symbol);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  const selection = getSelection();
+  selection.removeAllRanges();
+  selection.addRange(range);
+  rememberCaret();
+}
+const symbols = '♡♥☆★✧✦❀✿○●□■△▲◇◆←↑→↓∞♪♫•' +
+  String.fromCodePoint(...Array.from({length:14}, (_, i) => 0xF8E0+i));
+const names = [
+  'Hollow heart','Heart','Hollow star','Star','Hollow sparkle','Sparkle','Hollow flower','Flower',
+  'Hollow circle','Circle','Hollow square','Square','Hollow triangle','Triangle','Hollow diamond','Diamond',
+  'Left arrow','Up arrow','Right arrow','Down arrow','Infinity','Eighth note','Beamed eighth notes','Bullet',
+  'Iron','Dripping smile','Acid smiley','Acid heart','Hollow acid heart','Melting star',
+  'Liquid drop','Hollow drop','Paint splat','Liquid crown','Dripping skull','Liquid sun','Melting peace','Dripping iron'
+];
+[...symbols].forEach((symbol,i) => {
+  const button = document.createElement('button');
+  const label = names[i] + ' · U+' + symbol.codePointAt(0).toString(16).toUpperCase();
+  button.textContent = symbol;
+  button.setAttribute('aria-label', label);
+  button.addEventListener('pointerenter', () => info.textContent = label);
+  button.addEventListener('focus', () => info.textContent = label);
+  button.addEventListener('pointerleave', () => info.textContent = hint);
+  button.addEventListener('blur', () => info.textContent = hint);
+  button.addEventListener('mousedown', event => event.preventDefault());
+  button.addEventListener('click', () => insertSymbol(symbol));
+  palette.append(button);
+});
 </script>
 </html>

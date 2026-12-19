@@ -8,6 +8,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.varLib.instancer import instantiateVariableFont
 from variable import STREAM_POINTS, STREAM_TIP, AXES, ALTS, SPARSE, b
 import pathops
+import ornaments
 
 
 def shape(font, text, location, calt=True):
@@ -42,11 +43,58 @@ def check_heights(vf):
     print(len(names), "stable capital and Hebrew tops")
 
 
+def check_symbols(vf, font):
+    cmap = vf.getBestCmap()
+
+    def axes(name):
+        return {tag for delta in vf["gvar"].variations[name] for tag in delta.axes}
+
+    for c in ornaments.LIQUID:
+        n = cmap[ord(c)]
+        assert axes(n) == {"wght", "WILD"}, n
+        assert axes(n + ".drop") == {"wght", "WILD", "DROP"}, n
+        for d in [0, 25, 50, 75, 100]:
+            loc = dict(DROP=d)
+            assert shape(font, c, loc) == [n + ".drop" if d else n], (c, d)
+            assert shape(font, c, loc, False) == [n]
+        assert shape(font, c * 3, dict(DROP=60)) == [n + ".drop", n, n + ".drop"]
+    for c in ornaments.CLEAN_DROPS + chr(b.IRON):
+        n = cmap[ord(c)]
+        assert axes(n) == (set() if ord(c) == b.IRON else {"wght"})
+        assert shape(font, c, dict(DROP=100)) == [n]
+
+
+def check_symbol_spacing(vf, font):
+    cmap = vf.getBestCmap()
+    for c in "□■△▲←→" + ornaments.IRON_DRIP:
+        name = cmap[ord(c)]
+        code = vf["glyf"][name].program.getBytecode()
+        assert code and code == vf["glyf"][name + ".drop"].program.getBytecode()
+    for c in ornaments.LIQUID:
+        name = cmap[ord(c)]
+        assert vf["hmtx"][name][0] == vf["hmtx"][name + ".drop"][0]
+    for d in (0, 100):
+        font.set_variations({"DROP": d})
+        for text, rtl in [("L♥", False), ("△T", False), ("ג♡", True), ("♥ג", True)]:
+            buf = hb.Buffer()
+            buf.add_str(text)
+            buf.guess_segment_properties()
+            hb.shape(font, buf)
+            i = int(rtl)
+            pos = buf.glyph_positions[i]
+            nominal = font.get_glyph_h_advance(buf.glyph_infos[i].codepoint)
+            assert pos.x_advance < nominal, (text, d)
+            assert pos.x_offset == (pos.x_advance - nominal if rtl else 0)
+
+
 def check():
     reference = TTFont(b.OUT / "TipTipa-Regular.otf")
     for path in (b.OUT / "TipTipa-VF.ttf", b.OUT / "docs/TipTipa-VF.woff2"):
         vf = TTFont(path)
-        assert set(vf.getBestCmap()) == set(reference.getBestCmap())
+        additions = ornaments.STANDARD + ornaments.ORIGINALS
+        cmap = vf.getBestCmap()
+        assert set(cmap) == set(reference.getBestCmap()) | set(map(ord, additions))
+        assert len(set(cmap.values())) == len(cmap)
         assert [
             (a.axisTag, a.minValue, a.defaultValue, a.maxValue) for a in vf["fvar"].axes
         ] == [a[:4] for a in AXES]
@@ -55,6 +103,8 @@ def check():
         buf = BytesIO()
         vf.save(buf)
         font = hb.Font(hb.Face(buf.getvalue()))
+        check_symbols(vf, font)
+        check_symbol_spacing(vf, font)
         for text in ["CRAZY", "טיפה משוגע"]:
             for d in [0, 60, 100]:
                 loc = dict(DROP=d)
@@ -84,12 +134,49 @@ def check():
         glyf = inst["glyf"]
         gs = inst.getGlyphSet()
 
-        def count(n):
+        def union(n):
             p = pathops.Path()
             gs[n].draw(p.getPen())
             p.simplify(clockwise=True)
-            return sum(c.clockwise for c in p.contours)
+            return p
 
+        def count(n):
+            return sum(c.clockwise for c in union(n).contours)
+
+        # Physical symbols should remain a single piece after outline union.
+        for c in additions:
+            name = cmap[ord(c)]
+            outline = union(name)
+            streams = ornaments.STREAMS.get(c, ())
+            assert sum(part.clockwise for part in outline.contours) == 1, (
+                w,
+                a,
+                d,
+                name,
+            )
+            # Each attached stream merges into the body without creating a hole.
+            assert len(outline) == glyf[name].numberOfContours - len(streams), (
+                w,
+                a,
+                d,
+                name,
+            )
+            if c in ornaments.LIQUID:
+                assert count(name + ".drop") == 1 + int(d > 0) + int(d > 76), (
+                    name,
+                    w,
+                    a,
+                    d,
+                )
+        if d == 100:
+            # Both paint flecks fly out above the pool, one on each side.
+            splat = cmap[ord(ornaments.SPLAT)]
+            parts = sorted(union(splat + ".drop").contours, key=lambda p: abs(p.area))
+            assert len(parts) == 3
+            left, right = sorted(parts[:2], key=lambda p: p.bounds[0])
+            mid = gs[splat].width / 2
+            assert left.bounds[2] < mid < right.bounds[0]
+            assert min(left.bounds[1], right.bounds[1]) > 400
         for name in inst.getGlyphOrder():
             g = glyf[name]
             if g.numberOfContours:

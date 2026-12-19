@@ -11,6 +11,8 @@ from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.ttLib.tables._g_l_y_f import flagOverlapSimple
 from fontTools.varLib import featureVars
 import build as b
+import ornaments
+from fontTools.ttLib.tables.ttProgram import Program
 
 AXES = [
     ("wght", 250, 400, 700, "Weight"),
@@ -170,7 +172,6 @@ def plan(p, anchors, c):
     # positions across masters so a drip grows from a stable attachment.
     rng = Random(ord(c[0]) * 103)
     while len(chosen) < 3 and len(sites) > len(chosen):
-
         requested = rng.randint(122, 305)
         favor = rng.choice((-1, 1))
 
@@ -210,7 +211,7 @@ def plan(p, anchors, c):
     return chosen
 
 
-def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
+def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     pen = TTGlyphPen(None)
     p.draw(Cu2QuPen(pen, 1))
     count = len(pen.points)
@@ -257,7 +258,12 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
             edge -= 4
         return round(x), edge, start
 
-    sites = [vertical_site(site) for site in sites]
+    custom = ornaments.STREAMS.get(c)
+    sites = (
+        ornaments.sites(p, offset, custom)
+        if custom
+        else [vertical_site(site) for site in sites]
+    )
 
     # A glyph-specific rhythm of long pulls, short beads and fine threads.
     # The sample words get hand-spaced length and radius contrasts.
@@ -301,6 +307,18 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
             distance = min(
                 (abs(x - u) for j, (u, v, t) in enumerate(sites) if i != j), default=200
             )
+            if custom:
+                # Match the proof at Regular, keeping the small streams attached.
+                _, reach, size = custom[i]
+                length = reach * 8 * (0.55 + w * 0.01125)
+                radius = size * 8 * (1 + 0.12 * k + (w - 40) * 0.002)
+                # Secondary pulls grow out of the body as Wildness rises.
+                active = min(1, w / (40 if i == 1 else 50)) if i else 1
+                tip = start - 6 + active * (edge - length - start + 6)
+                radius = 3 + active * (radius - 3)
+                shape = stream(x, start, tip, radius, 0.54 + 0.09 * k, 0.65)
+                result.extend((x + round(u - x), round(v)) for u, v in shape)
+                continue
             goal, width = profile[i]
             low = 82 + (seed * 13) % 57
             if i == 0:
@@ -330,6 +348,9 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
         return result
 
     def origin(w, k):
+        if c == ornaments.SPLAT:
+            # Spray from the impact center rather than the hanging streams.
+            return offset + 8 * 52, 8 * 48
         x = jets(w, k)[STREAM_TIP][0] if sites else advance // 2
         low = min([round(p.bounds[1]) - round(22 * k)] + [y for x, y in jets(w, k)])
         return round(x), low
@@ -393,7 +414,29 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
                 for u, v in droplet(0, 0, 1)
             ]
 
-        r = primary * size * (min(1, d / 25) * 0.8 + wet * 0.2)
+        strength = min(1, d / 25)
+        if c == ornaments.SPLAT:
+            # Rotate the same teardrop so its narrow end points into the pool.
+            def spray(dx, dy, radius):
+                length = hypot(dx, dy)
+                points = []
+                for u, v in droplet(0, 0, radius * size):
+                    a, lateral = 1 + (wet * 38 - v) / length, -u / length
+                    points.append(
+                        (round(dx * a + dy * lateral), round(dy * a - dx * lateral))
+                    )
+                return points
+
+            t = max(0, (d - onset) / (100 - onset))
+            return spray(320, 140, 40 * (0.45 * strength + 0.55 * wet)) + spray(
+                -291, 208, 32 * t**0.39
+            )
+        if custom:
+            # Isolated ornaments have no adjacent letters to change the rhythm.
+            # Make the first drop grow more visibly between 25 and 100.
+            r = primary * size * (strength * 0.4 + wet * 0.6)
+        else:
+            r = primary * size * (strength * 0.8 + wet * 0.2)
         out = bead(drift * wet, fall * (0.78 + 0.22 * wet), r, aspect, tilt)
         t = max(0, (d - onset) / (100 - onset))
         out += bead(
@@ -425,14 +468,14 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
                 out.append((splash + (u + 0.27 * v * direction) * t, -242 + v * t))
         return [(round(x), round(y)) for x, y in out]
 
-    def ornaments(w, d, k):
+    def decoration(w, d, k):
         pts = jets(w, k)
         if alt:
             x, y = origin(w, k)
             pts.extend((x + u, y + v) for u, v in beads(d, k))
         return pts
 
-    default = ornaments(40, 60, 0)
+    default = decoration(40, 60, 0)
     for i in range(len(sites)):
         curve(pen, default[STREAM_POINTS * i : STREAM_POINTS * (i + 1)])
     if alt:
@@ -453,6 +496,13 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
     assert base[count:] == default
     variations = []
     normals = normal_offsets(glyph)[:count]
+    if c == ornaments.IRON_DRIP:
+        # Offset both strokes equally at the angled joins. The averaged
+        # normal alone would taper the handle and sole toward the heel.
+        normals = [
+            (x / max(0.35, x * x + y * y), y / max(0.35, x * x + y * y))
+            for x, y in normals
+        ]
     # Independent WILD and DROP masters share a weight correction at each knot.
     # Keeping the point order fixed lets the streams retract into the body.
     if sites or alt:
@@ -474,7 +524,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
                         if value
                     }
                 )
-                samples.append(ornaments(w, d, k))
+                samples.append(decoration(w, d, k))
         model = VariationModel(locations, axisOrder=["wght", "WILD", "DROP"])
         deltas = []
         for index, weights in enumerate(model.deltaWeights):
@@ -520,6 +570,38 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides):
     return glyph, variations, (advance, getattr(glyph, "xMin", 0))
 
 
+def hint_flats(glyph, body_contours):
+    """Grid-fit long horizontal edges at text sizes, leaving drips untouched."""
+    lines = []
+    start = 0
+    for end in glyph.endPtsOfContours[:body_contours]:
+        for i in range(start, end + 1):
+            j = start if i == end else i + 1
+            x, y = glyph.coordinates[i]
+            u, v = glyph.coordinates[j]
+            if y == v and abs(x - u) > 180 and glyph.flags[i] & glyph.flags[j] & 1:
+                lines.extend([f"PUSHB[] {i}", "MDAP[1]", f"PUSHB[] {j}", "ALIGNRP[]"])
+        start = end + 1
+    assert lines
+    glyph.program = Program()
+    glyph.program.fromAssembly(
+        [
+            "SVTCA[0]",
+            "MPPEM[]",
+            "PUSHB[] 16",
+            "GTEQ[]",
+            "MPPEM[]",
+            "PUSHB[] 48",
+            "LTEQ[]",
+            "AND[]",
+            "IF[]",
+            *lines,
+            "IUP[0]",
+            "EIF[]",
+        ]
+    )
+
+
 def build():
     data = json.loads(
         subprocess.check_output(["node", b.SRC / "outlines.cjs", "Variable"])
@@ -529,6 +611,7 @@ def build():
     b.symbols(g, "Variable", jets)
     anchors = {c: anchors_for(g[c], j) for c, j in jets.items()}
     b.extend(g)
+    g.update(ornaments.drawings())
     g[" "] = g["\xa0"] = b.sk.Path()
     cm = {ord(c): b.UV2AGL.get(ord(c), f"uni{ord(c):04X}") for c in sorted(g)}
     g[".notdef"] = b.line("M50 45H495V730H50Z M50 45L495 730", 81)
@@ -542,7 +625,10 @@ def build():
         p = g[c]
         p.simplify(clockwise=True)
         l, bottom, r, top = p.bounds
-        advance = width if c in tabular else round(r - l) + 106 if len(p) else 350
+        bearing = ornaments.BEARINGS.get(c, 53)
+        advance = (
+            width if c in tabular else round(r - l) + 2 * bearing if len(p) else 350
+        )
         offset = round((advance - r + l) / 2 - l)
         base = unicodedata.normalize("NFD", c)[0]
         if base not in anchors or any(
@@ -556,12 +642,16 @@ def build():
             if p.contains((x, y))
         ]
         amount = 0 if c == chr(b.IRON) else 1 if base in data or c in tabular else 0.55
+        if c == ornaments.IRON_DRIP:
+            amount = 1
+        elif c in ornaments.ORIGINALS or c == "❀":
+            amount = 0.30
         guides = ()
         if c.isupper() or (len(c) == 1 and 1488 <= ord(c) <= 1514):
             # Keep the underlying cap aligned even when a mark is taller.
             stem = g.get(unicodedata.normalize("NFD", c)[0], p)
             guides = (bottom, top, stem.bounds[1], stem.bounds[3])
-        for alt in ([False, True] if c in ALTS else [False]):
+        for alt in [False, True] if c in ALTS or c in ornaments.LIQUID else [False]:
             n = name + (".drop" if alt else "")
             glyphs[n], variations[n], metrics[n] = make(
                 b.move(p, offset),
@@ -572,11 +662,18 @@ def build():
                 {"s": 9, "e": 12}.get(base, 22),
                 base,
                 guides,
+                offset,
             )
+            if c in "□■△▲←→" + ornaments.IRON_DRIP:
+                hint_flats(glyphs[n], len(p))
     fb = FontBuilder(1000, isTTF=True)
     fb.setupGlyphOrder(list(glyphs))
     fb.setupCharacterMap(cm)
     fb.setupGlyf(glyphs)
+    fb.font["maxp"].maxStackElements = 3
+    fb.font["maxp"].maxSizeOfInstructions = max(
+        len(g.program.getBytecode()) for g in glyphs.values() if g.numberOfContours
+    )
     fb.setupHorizontalMetrics(metrics)
     fb.setupHorizontalHeader(ascent=1150, descent=-730, lineGap=0)
     fb.setupNameTable(
@@ -586,8 +683,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.001",
-            uniqueFontIdentifier="2.001;TBIG;TipTipaVariable-Regular",
+            version="Version 2.005",
+            uniqueFontIdentifier="2.005;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -613,7 +710,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.001
+    fb.font["head"].fontRevision = 2.005
     fb.setupFvar(
         AXES,
         [
@@ -642,7 +739,15 @@ def build():
         ]
     )
     fb.setupGvar(variations)
-    b.features(fb.font, cm, ALTS, "Wild", sparse=SPARSE)
+    b.features(
+        fb.font,
+        cm,
+        ALTS,
+        "Wild",
+        sparse=SPARSE,
+        symbols=ornaments.LIQUID,
+        symbol_kerns=ornaments.kern_pairs,
+    )
     table = fb.font["GSUB"].table
     table.Version = 0x00010001
     entries = [
@@ -651,10 +756,12 @@ def build():
         if r.FeatureTag == "calt"
     ]
     rules = []
-    for lo, hi, n in [(-1, -1, 0), (-1, -0.34, 1), (0.625, 1, 3)]:
+    # Symbols run first at every positive density, followed by Sparse,
+    # Medium and Dense as the DROP axis increases.
+    for lo, hi, n in [(-1, -1, 0), (-1, -0.34, 2), (0.625, 1, 4)]:
         records = []
         for i, feature in entries:
-            assert len(feature.LookupListIndex) == 3
+            assert len(feature.LookupListIndex) == 4
             records.append(
                 featureVars.buildFeatureTableSubstitutionRecord(
                     i, feature.LookupListIndex[:n]
@@ -666,8 +773,8 @@ def build():
             )
         )
     for _, feature in entries:
-        feature.LookupListIndex = feature.LookupListIndex[:2]
-        feature.LookupCount = 2
+        feature.LookupListIndex = feature.LookupListIndex[:3]
+        feature.LookupCount = 3
     table.FeatureVariations = featureVars.buildFeatureVariations(rules)
     fb.save(b.OUT / "TipTipa-VF.ttf")
     web = b.TTFont(b.OUT / "TipTipa-VF.ttf")

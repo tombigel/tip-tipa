@@ -157,9 +157,12 @@ def plan(p, anchors, c):
 
     for point in anchors:
         sites.append(site(*point))
-    if c == "i":
-        # Keep both roots inside the narrow stem, independent of accent width.
+    if c in ("i", "l"):
+        # Use the two authored roots, with the longer pull on the left.
         return sorted(sites)
+    if c == "א":
+        # Hang from the feet only, leaving the centre of the diagonal open.
+        return [min(sites), max(sites)]
     chosen = [sites[0]]
     if c in ALTS:
         l, bottom, r, top = p.bounds
@@ -221,7 +224,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     sites = plan(p, anchors, c)
     seed = ord(c[0])
     if c in ALTS:
-        assert len(sites) == (2 if c == "i" else 3), (c, sites)
+        assert len(sites) == (2 if c in "ilא" else 3), (c, sites)
 
     # Anchor each root well inside the stroke, including on a sloped join.
     def root(x, edge, end):
@@ -272,6 +275,9 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     # The sample words get hand-spaced length and radius contrasts.
     accents = {
         "i": ((250, 32), (108, 21)),
+        "l": ((250, 32), (108, 21)),
+        "א": ((292, 34), (115, 28)),
+        "ץ": ((180, 42), (309, 46), (96, 22)),
         "C": ((361, 46), (125, 34), (116, 24)),
         "r": ((212, 52), (101, 26), (153, 30)),
         "a": ((258, 29), (173, 56), (99, 23)),
@@ -305,7 +311,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
         rng.random()
     necks = [rng.uniform(0.34, 0.52) for _ in sites]
 
-    if c == "i":
+    if c in ("i", "l"):
         necks = [0.84, 0.74]
 
     # Keep the original primary and Wild-only pulls. The middle slot hangs
@@ -393,6 +399,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
         "ש": (52, 38, 2.58, 9, -162, 100, 19),
         "ו": (29, 104, 3.15, -15, -110, 32, 20),
         "ג": (44, 74, 2.98, 14, -238, 123, 26),
+        "א": (34, 108, 2.62, -5, 510, 38, 24),
     }
     primary, fall, aspect, drift, spread, lag, companion = trails.get(
         c,
@@ -696,8 +703,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.007",
-            uniqueFontIdentifier="2.007;TBIG;TipTipaVariable-Regular",
+            version="Version 2.008",
+            uniqueFontIdentifier="2.008;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -723,7 +730,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.007
+    fb.font["head"].fontRevision = 2.008
     fb.setupFvar(
         AXES,
         [

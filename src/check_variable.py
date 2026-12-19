@@ -192,7 +192,7 @@ def check():
             assert diff == expected, (w, a, d, n, diff, expected)
             if d == 0:
                 body = glyf[n]
-                streams = 2 if c in "efi" else 3
+                streams = 2 if c in "efilא" else 3
                 if c in "ef":
                     # A bridge across either opening creates a new counter.
                     assert len(union(n)) == (2 if c == "e" else 1), (n, w, a)

@@ -1,6 +1,6 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.007 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.008 design preview by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 Tip Tipa was designed with AI under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
 
@@ -8,7 +8,7 @@ Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variab
 
 | Axis | Range | Default | Effect |
 | --- | --- | --- | --- |
-| WILD | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on most core letters and digits. Lowercase i grows two uneven drips. Lowercase e and f keep their openings clear and gain a second drip above 50. |
+| WILD | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on most core letters and digits. Lowercase i and l grow two uneven drips. Aleph keeps its drips on the two feet. Lowercase e and f keep their openings clear and gain a second drip above 50. |
 | DROP | 0–100 | 60 | Zero suppresses detached drops. At 25 the original Wild pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
 | wght | 250–700 | 400 | Stroke thickness and spacing, with matching drip and droplet sizes. |
 

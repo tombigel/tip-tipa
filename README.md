@@ -2,13 +2,13 @@
 
 A Latin and Hebrew display typeface by Tom Bigelajzen. The name means “a tiny bit” in Hebrew and plays on טיפה, a drop.
 
-Tip Tipa was fully AI-generated under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
+Tip Tipa was designed with AI under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
 
 [Try the sliders](https://tiptipa.tombigel.com/) · [Download TTF + WOFF2](https://tiptipa.tombigel.com/Tip-Tipa-Variable.zip) · [View specimen](https://tiptipa.tombigel.com/specimen.html) · [Download specimen PDF](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.006
+## Variable preview 2.007
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |

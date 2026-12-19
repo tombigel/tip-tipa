@@ -308,6 +308,11 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
     if c == "i":
         necks = [0.84, 0.74]
 
+    # Keep the original primary and Wild-only pulls. The middle slot hangs
+    # inside the e aperture and between the f hook and crossbar.
+    slots = (0, 2) if c in ("e", "f") else range(len(sites))
+    sites = [sites[i] for i in slots]
+
     def jets(w, k):
         result = []
         for i, (x, edge, start) in enumerate(sites):
@@ -326,11 +331,12 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
                 shape = stream(x, start, tip, radius, 0.54 + 0.09 * k, 0.65)
                 result.extend((x + round(u - x), round(v)) for u, v in shape)
                 continue
-            goal, width = profile[i]
+            slot = slots[i]
+            goal, width = profile[slot]
             low = 82 + (seed * 13) % 57
-            if i == 0:
+            if slot == 0:
                 length = low + (goal - low) * w / 100
-            elif i == 1:
+            elif slot == 1:
                 mid = min(goal, 85 + (seed * 19) % 98)
                 length = (
                     (mid + 55) * w / 50 - 55
@@ -348,7 +354,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
                     edge + 435, max(length + k * 19, 2.92 * radius + max(0, k) * 23)
                 )
             tip = start - 7 if length < 0 else edge - length
-            neck = necks[i] * (1 - 0.10 * max(0, k))
+            neck = necks[slot] * (1 - 0.10 * max(0, k))
             light = 1 + 0.30 * min(k, 0)
             shape = stream(x, start, tip, radius, neck * light, 0.95 * light)
             result.extend((x + round(u - x), round(v)) for u, v in shape)
@@ -690,8 +696,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.006",
-            uniqueFontIdentifier="2.006;TBIG;TipTipaVariable-Regular",
+            version="Version 2.007",
+            uniqueFontIdentifier="2.007;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -717,7 +723,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.006
+    fb.font["head"].fontRevision = 2.007
     fb.setupFvar(
         AXES,
         [

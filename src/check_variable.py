@@ -192,7 +192,10 @@ def check():
             assert diff == expected, (w, a, d, n, diff, expected)
             if d == 0:
                 body = glyf[n]
-                streams = 2 if c == "i" else 3
+                streams = 2 if c in "efi" else 3
+                if c in "ef":
+                    # A bridge across either opening creates a new counter.
+                    assert len(union(n)) == (2 if c == "e" else 1), (n, w, a)
                 idx = body.endPtsOfContours[-1 - streams] + 1
                 # Every mirrored pair along a stream must share the tip axis.
                 for i in range(streams):
@@ -211,7 +214,8 @@ def check():
                     - body.coordinates[idx + STREAM_POINTS * i + STREAM_TIP][1]
                     for i in range(streams)
                 ]
-                assert sum(length > 55 for length in lengths) == min(streams, 1 + a // 50), (
+                visible = 1 + int(a > 50) if c in "ef" else min(streams, 1 + a // 50)
+                assert sum(length > 55 for length in lengths) == visible, (
                     n,
                     lengths,
                 )

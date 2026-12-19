@@ -169,8 +169,8 @@ def track(x, y, width, fraction, color, base):
     c.circle(x + width * fraction, H - y, 4.6, stroke=0, fill=1)
 
 
-ENGLISH = "The quick brown fox jumps over the lazy dog."
-HEBREW = "דג סקרן שט בים מאוכזב, אך לפתע מצא פנינה בחוף המפרץ."
+ENGLISH = "Just a drop of hot wax revived my black quartz dragon."
+HEBREW = "טיפה זלגה, ומתוך כתם צבע לח קפץ דרקון סגול ונשף אש."
 assert set("abcdefghijklmnopqrstuvwxyz") <= set(ENGLISH.lower())
 assert set(map(chr, range(0x05D0, 0x05EB))) <= set(HEBREW)
 

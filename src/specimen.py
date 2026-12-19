@@ -169,9 +169,15 @@ def track(x, y, width, fraction, color, base):
     c.circle(x + width * fraction, H - y, 4.6, stroke=0, fill=1)
 
 
-def pair(y, axes, color, size=42):
-    show("Crazy Drops", 32, y, size, color, 286, axes)
-    show("טיפה משוגע", 333, y, size, color, 285, axes, align=1)
+ENGLISH = "The quick brown fox jumps over the lazy dog."
+HEBREW = "דג סקרן שט בים מאוכזב, אך לפתע מצא פנינה בחוף המפרץ."
+assert set("abcdefghijklmnopqrstuvwxyz") <= set(ENGLISH.lower())
+assert set(map(chr, range(0x05D0, 0x05EB))) <= set(HEBREW)
+
+
+def pair(y, axes, color):
+    show(ENGLISH, 34, y + 58, 26, color, 582, axes)
+    show(HEBREW, 34, y + 99, 26, color, 582, axes, align=1)
 
 
 start(1, ink, cream, "2.005    /    Design preview")
@@ -200,7 +206,7 @@ for i, (title, axes) in enumerate(
         10,
         True,
     )
-    pair(y + 89, axes, colors[i])
+    pair(y, axes, colors[i])
     link(y, y + 130, axes)
 c.showPage()
 
@@ -258,7 +264,7 @@ for i, (title, values, base, caption) in enumerate(
             color,
             "#80718F",
         )
-        pair(y + 83, axes, color)
+        pair(y, axes, color)
         link(y, y + 124, axes)
     c.showPage()
 
@@ -278,8 +284,7 @@ for i, name in enumerate(["Gentle", "Melt", "Regular", "Wild", "Splash", "Bold"]
         11,
         True,
     )
-    show("stay CRAZY", 32, y + 80, 48, ink, 284, axes)
-    show("טיפ טיפה", 334, y + 80, 48, ink, 284, axes, align=1)
+    pair(y, axes, ink)
     link(y, y + 125, axes)
 c.showPage()
 

@@ -27,8 +27,8 @@ button[aria-pressed=true],.download{background:#d9f55d;color:#241733;text-decora
 :focus-visible{outline:3px solid #ff98ac;outline-offset:4px}
 small{display:block;color:#ded3e9;font-size:.9rem;margin:1.5rem 0 .65rem}
 .samples{border-block:1px solid #fff6e340;align-items:start;padding:1.1rem 0}
-p{margin:0;min-height:1.8em;width:48%;font:400 min(5.35vw,3.75rem)/1.8 Tip,sans-serif;
-overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;color:#d9f55d}
+p{margin:0;min-height:1.8em;width:48%;font:400 min(3.05vw,2.1rem)/1.65 Tip,sans-serif;
+overflow-wrap:anywhere;text-wrap:balance;white-space:pre-wrap;cursor:text;color:#d9f55d}
 p,.symbols button{
 font-variation-settings:"wght" var(--weight,400),"WILD" var(--wild,40),"DROP" var(--drop,60);
 font-feature-settings:"kern" 1,"calt" 1;font-variant-emoji:text}
@@ -44,7 +44,7 @@ h2{font-size:1rem;margin:0}
 footer{border:0}
 @media(max-width:61rem){.symbols{grid-template-columns:repeat(13,1fr)}}
 @media(max-width:42rem){.symbol-heading{display:block}#info{display:block;min-height:1.5em}.symbols{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}}
-@media(max-width:42rem){.controls{display:block;padding-top:1rem}p{width:100%;font-size:10vw;text-align:center}button{padding:.5rem .85rem}header{gap:.4rem}h1{justify-content:center}img{width:70%}}
+@media(max-width:42rem){.controls{display:block;padding-top:1rem}p{width:100%;font-size:6.5vw;text-align:center}button{padding:.5rem .85rem}header{gap:.4rem}h1{justify-content:center}img{width:70%}}
 </style>
 <header><span>Tom Bigelajzen</span><span>Tip Tipa Variable · 2.005 preview</span></header>
 <main>
@@ -64,8 +64,8 @@ footer{border:0}
 </nav>
 <small>Type in either sample. Wildness adds hanging drips. Raise Drops for detached droplets and splashes.</small>
 <div class="samples">
-<p role="textbox" aria-label="English sample" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false">Crazy Drops</p>
-<p role="textbox" aria-label="דוגמה בעברית" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false" lang="he" dir="rtl">טיפה משוגע</p>
+<p role="textbox" aria-label="English sample" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false">The quick brown fox jumps over the lazy dog.</p>
+<p role="textbox" aria-label="דוגמה בעברית" aria-multiline="true" contenteditable="plaintext-only" spellcheck="false" lang="he" dir="rtl">דג סקרן שט בים מאוכזב, אך לפתע מצא פנינה בחוף המפרץ.</p>
 </div>
 <section aria-labelledby="symbols-title">
 <div class="symbol-heading"><h2 id="symbols-title">Insert a symbol</h2><span id="info">Choose a spot in either sample first.</span></div>

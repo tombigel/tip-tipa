@@ -9,11 +9,16 @@
 @font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.006) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
 body{background:#191022;color:#fff6e3;width:min(96%,1440px);margin:auto;font:1rem/1.5 system-ui,sans-serif}
-header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:1rem;justify-content:space-between}
-h1{font-size:1.2rem;margin:0}
+footer,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:1rem;justify-content:space-between}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;padding:1.2rem 0;font-size:.9rem}
+header>a{justify-self:start}
+h1{font-size:inherit;margin:0;text-align:right}
+.downloads{grid-area:1/2;display:flex;gap:.5rem}
 a{color:inherit;text-underline-offset:.25em}
-header a,footer a,nav a{padding:.65rem 0}
-.download{background:#d9f55d;color:#241733;font-weight:650;border-radius:2rem;padding:.65rem 1rem;text-decoration:none}
+footer a,nav a{padding:.65rem 0}
+.action{display:inline-flex;align-items:center;justify-content:center;min-width:16rem;min-height:44px;border:1px solid #fff6e360;border-radius:2rem;background:#d9f55d;color:#241733;font-weight:550;padding:.6rem 1.15rem;text-decoration:none}
+.pdf{background:#97e4ea}
+.action:hover{background:#fff6e3}
 nav{border-top:1px solid #fff6e340;font-size:.94rem;padding-block:.45rem}
 nav a{color:#97e4ea;text-decoration:none}
 nav a:hover{text-decoration:underline}
@@ -25,15 +30,30 @@ svg{display:block;width:100%;height:auto;font-family:Helvetica,Arial,sans-serif;
 rect{fill:transparent;stroke:transparent;stroke-width:2}
 svg a:hover rect,svg a:focus-visible rect{stroke:currentColor;fill:currentColor;fill-opacity:.07}
 #presets,#characters,#latin{color:#241733}
-@media(max-width:40rem){h1{order:-1;width:100%}nav{justify-content:start}}
+@media(max-width:68rem){
+ header{grid-template-columns:1fr auto}
+ .downloads{grid-area:2/1/3/-1}
+ .action{flex:1;min-width:0;text-align:center}
+}
+@media(max-width:42rem){header{gap:.4rem}nav{justify-content:start}}
+@media(max-width:34rem){
+ header{font-size:.8rem}
+ .downloads{flex-direction:column;font-size:.9rem}
+ .action{width:100%}
+}
 @media print{header,nav,footer{display:none}section{margin:0;break-after:page}svg{print-color-adjust:exact}section:last-child{break-after:auto}}
 </style>
-<header id="top"><a href="./">← Try the font</a><h1>Tip Tipa Variable · Specimen</h1><a class="download" href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a></header>
+<header id="top"><a href="./">← Try the font</a><h1>Tip Tipa Variable · Specimen</h1>
+<div class="downloads">
+<a class="action" href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a>
+<a class="action pdf" href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a>
+</div>
+</header>
 <nav aria-label="Specimen sections">
 <!-- contents -->
 </nav>
 <main>
 <!-- sheets -->
 </main>
-<footer><a href="#top">Back to top ↑</a><a href="./">Try the font</a><a href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a></footer>
+<footer><a href="#top">Back to top ↑</a><a href="./">Try the font</a><a href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a></footer>
 </html>

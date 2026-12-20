@@ -8,7 +8,7 @@ CREDIT = f"גופן של {DESIGNER}, שנוצר עם AI וקצת אובססיה 
 AXES = {"Drip": "טפטוף", "Splatter": "התזה", "Weight": "משקל"}
 PRESETS = {
     "Gentle": "עדין", "Melt": "נמס", "Regular": "רגיל",
-    "Wild": "מבולגן", "Splash": "שפריץ", "Bold": "שמן",
+    "Wild": "מטפטף", "Splash": "שפריץ", "Bold": "שמן",
 }
 SECTIONS = {
     "Overview": "סקירה", **AXES, "Presets": "סגנונות",

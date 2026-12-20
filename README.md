@@ -1,14 +1,14 @@
 # Tip Tipa Variable · טיפ טיפה
 
-A Latin and Hebrew display typeface by Tom Bigelajzen. The name means “a tiny bit” in Hebrew and plays on טיפה, a drop.
+A typeface by Tom Bigelajzen, made with AI and a little obsession over details.
 
-Tip Tipa was designed with AI under the creative direction of designer Tom Bigelajzen. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
+Tip Tipa is a Latin and Hebrew display font. The name means “a tiny bit” in Hebrew and plays on טיפה, a drop.
 
 [Try the sliders](https://tiptipa.tombigel.com/) · [Download TTF + WOFF2](https://tiptipa.tombigel.com/Tip-Tipa-Variable.zip) · [View specimen](https://tiptipa.tombigel.com/specimen.html) · [Download specimen PDF](Tip-Tipa-Specimen.pdf) · [SIL Open Font License 1.1](OFL.txt)
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable preview 2.009
+## Variable 2.009
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Tip Tipa was designed with AI under the creative direction of designer Tom Bigel
 | Drops (`DROP`) | 0–100 | 60 | Detached droplets, pairs and small splashes |
 | Weight (`wght`) | 250–700 | 400 | Stroke weight, spacing and drip thickness |
 
-Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 408 encoded characters and 124 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. Hebrew vowel points are outside this preview.
+Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 408 encoded characters and 124 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. The font does not include Hebrew vowel points.
 
 Install TipTipa-VF.ttf on desktop. For the web, see the [WOFF2 example and design notes](VARIABLE.md). Enable contextual alternates (`calt`) to see detached drops. For fabrication, set Drops to zero, convert the instance to paths and union overlapping outlines. Check dots and accents for separate parts. Test the intended size and material before production.
 
@@ -38,7 +38,7 @@ python src/specimen.py
 python -m http.server 8000 --directory docs --bind 127.0.0.1
 ```
 
-The specimen script generates both docs/specimen.html and the eight-page PDF from the same layout. HarfBuzz shapes the PDF outlines and measures the web samples. The HTML uses the variable webfont and draws isolated alternates and the soft hyphen as paths. The live site is served from docs/. To regenerate the cover thumbnail with Poppler, run `pdftoppm -singlefile -scale-to 1000 -png Tip-Tipa-Specimen.pdf preview`.
+The specimen script builds the English and Hebrew homepages and specimens from src/index.html, src/specimen.html and src/hebrew.py, plus the eight-page English PDF. HarfBuzz shapes the PDF outlines and measures the web samples. The HTML uses the variable webfont and draws isolated alternates and the soft hyphen as paths. The live site is served from docs/. To regenerate the cover thumbnail with Poppler, run `pdftoppm -singlefile -scale-to 1000 -png Tip-Tipa-Specimen.pdf preview`.
 
 To rebuild the legacy static fonts, run src/build.py, src/no_drops.py, src/check.py and src/webfonts.py with Python in that order.
 

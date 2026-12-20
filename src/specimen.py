@@ -180,7 +180,7 @@ def pair(y, axes, color):
     show(HEBREW, 34, y + 99, 26, color, 582, axes, align=1)
 
 
-start(1, ink, cream, "2.009    /    Design preview")
+start(1, ink, cream, "2.009")
 show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
 text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
@@ -188,7 +188,7 @@ text(616, 441, "TTF    +    WOFF2", cream, 11, True)
 text(
     34,
     463,
-    "Tip Tipa was designed with AI under the creative direction of designer Tom Bigelajzen.",
+    "A typeface by Tom Bigelajzen, made with AI and a little obsession over details.",
     blue,
     12,
 )

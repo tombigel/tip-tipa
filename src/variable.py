@@ -29,7 +29,7 @@ STYLES = [
     ("Regular", 400, 40, 60),
     ("Gentle", 400, 0, 0),
     ("Melt", 400, 23, 40),
-    ("Wild", 400, 100, 80),
+    ("Drool", 400, 100, 80),
     ("Splash", 400, 100, 100),
     ("Bold", 700, 40, 60),
 ]
@@ -731,8 +731,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.010",
-            uniqueFontIdentifier="2.010;TBIG;TipTipaVariable-Regular",
+            version="Version 2.011",
+            uniqueFontIdentifier="2.011;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -758,7 +758,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.010
+    fb.font["head"].fontRevision = 2.011
     fb.setupFvar(
         AXES,
         [
@@ -780,7 +780,7 @@ def build():
                 AXES,
                 [
                     ["Light", "Regular", "Bold"],
-                    ["Gentle", "Regular", "Wild"],
+                    ["Gentle", "Regular", "Drool"],
                     ["No Splatter", "Regular", "Splash"],
                 ],
             )

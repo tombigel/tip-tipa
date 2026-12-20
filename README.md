@@ -8,7 +8,7 @@ Tip Tipa is a Latin and Hebrew display font. The name means “a tiny bit” in 
 
 <img src="preview.png" width="480" alt="Tip Tipa in English and Hebrew with Gentle, Regular and Splash samples">
 
-## Variable 2.010
+## Variable 2.011
 
 | Axis | Range | Default | What changes |
 | --- | --- | --- | --- |
@@ -16,7 +16,7 @@ Tip Tipa is a Latin and Hebrew display font. The name means “a tiny bit” in 
 | Splatter (`DROP`) | 0–100 | 60 | Detached droplets, pairs and small splashes |
 | Weight (`wght`) | 250–700 | 400 | Stroke weight, spacing and drip thickness |
 
-Try Gentle, Melt, Regular, Wild, Splash or Bold. The font has 408 encoded characters and 124 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. The font does not include Hebrew vowel points.
+Try Gentle, Melt, Regular, Drool, Splash or Bold. The font has 408 encoded characters and 124 contextual alternates. It includes Latin, Hebrew with final forms, figures, punctuation and selected symbols. The font does not include Hebrew vowel points.
 
 Install TipTipa-VF.ttf on desktop. For the web, see the [WOFF2 example and design notes](VARIABLE.md). Enable contextual alternates (`calt`) to see detached drops. For fabrication, set Splatter to zero, convert the instance to paths and union overlapping outlines. Check dots and accents for separate parts. Test the intended size and material before production.
 

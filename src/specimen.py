@@ -42,7 +42,7 @@ def fonts(axes):
 pdfmetrics.registerFont(PDFTrueType("VeraBold", "VeraBd.ttf"))
 W, H = 650, 930
 c = Canvas(str(root / "Tip-Tipa-Specimen.pdf"), pagesize=(W, H), pageCompression=1)
-c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.010")
+c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.011")
 c.setAuthor("Tom Bigelajzen")
 ink = "#241733"
 cream = "#FFF6E3"
@@ -180,8 +180,8 @@ def pair(y, axes, color):
     show(HEBREW, 34, y + 99, 26, color, 582, axes, align=1)
 
 
-start(1, ink, cream, "2.010")
-show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
+start(1, ink, cream, "2.011")
+show("Tip Tipa", 30, 177, 122, lime, 590, presets["Drool"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
 text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
 text(616, 441, "TTF    +    WOFF2", cream, 11, True)
@@ -271,7 +271,7 @@ for i, (title, values, base, caption) in enumerate(
 start(5, cream, ink, "Named instances")
 text(34, 82, "Select a preset to edit it online.", ink, 13)
 text(616, 82, "WILD      /      DROP      /      wght", ink, 11, True)
-for i, name in enumerate(["Gentle", "Melt", "Regular", "Wild", "Splash", "Bold"]):
+for i, name in enumerate(["Gentle", "Melt", "Regular", "Drool", "Splash", "Bold"]):
     axes = presets[name]
     y = 107 + i * 128
     rule(y, ink)

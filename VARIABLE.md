@@ -1,6 +1,6 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.010 by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.011 by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 A typeface by Tom Bigelajzen, made with AI and a little obsession over details. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
 
@@ -11,7 +11,7 @@ Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variab
 | Axis | Range | Default | Effect |
 | --- | --- | --- | --- |
 | Drip (`WILD`) | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on most core letters and digits. Lowercase i and l grow two uneven drips. Aleph keeps its drips on the two feet. Lowercase e and f keep their openings clear and gain a second drip above 50. |
-| Splatter (`DROP`) | 0–100 | 60 | Zero suppresses detached drops. At 25 the original Wild pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
+| Splatter (`DROP`) | 0–100 | 60 | Zero suppresses detached drops. At 25 the original static font’s drop pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
 | wght | 250–700 | 400 | Stroke thickness and spacing, with matching drip and droplet sizes. |
 
 Try CRAZY and טיפה משוגע with contextual alternates enabled. The original 33 alternates expand to 89 across Latin, Hebrew and digits at higher settings. Frequency depends on the text and the calt feature. Apps that disable calt will show no detached drops. Dots, punctuation and accents can still be separate parts.
@@ -30,7 +30,7 @@ Try CRAZY and טיפה משוגע with contextual alternates enabled. The origin
 }
 ```
 
-The 408 encoded characters include all 371 from the static release. The axes are most expressive on the core alphabets and digits. Some special letters, below-mark combinations and symbols have no streams. Kerning includes the Wild letter pairs and additional pairs for symbols in Latin and Hebrew. Selective TrueType hints align horizontal edges on squares, triangles, horizontal arrows and the styled iron at 16–48 pixels per em. Curved outlines and drips remain unhinted. Check small counters, spacing and accents before production. For fabrication, instantiate at the desired settings and union overlapping contours before extrusion.
+The 408 encoded characters include all 371 from the static release. The axes are most expressive on the core alphabets and digits. Some special letters, below-mark combinations and symbols have no streams. Kerning includes the original static font’s letter pairs and additional pairs for symbols in Latin and Hebrew. Selective TrueType hints align horizontal edges on squares, triangles, horizontal arrows and the styled iron at 16–48 pixels per em. Curved outlines and drips remain unhinted. Check small counters, spacing and accents before production. For fabrication, instantiate at the desired settings and union overlapping contours before extrusion.
 
 ## Symbols
 

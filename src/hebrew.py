@@ -8,7 +8,7 @@ CREDIT = f"גופן של {DESIGNER}, שנוצר עם AI וקצת אובססיה 
 AXES = {"Drip": "טפטוף", "Splatter": "התזה", "Weight": "משקל"}
 PRESETS = {
     "Gentle": "עדין", "Melt": "נמס", "Regular": "רגיל",
-    "Wild": "מטפטף", "Splash": "שפריץ", "Bold": "שמן",
+    "Drool": "נוזל", "Splash": "שפריץ", "Bold": "שמן",
 }
 SECTIONS = {
     "Overview": "סקירה", **AXES, "Presets": "סגנונות",
@@ -50,7 +50,7 @@ def home(html):
         "<bdi>Tom Bigelajzen</bdi>": f"<bdi>{DESIGNER}</bdi>",
         "Try Tip Tipa Variable in English and Hebrew. Adjust Drip, Splatter and Weight and download the open-source font by Tom Bigelajzen.":
             "כאן אפשר לשחק עם הטפטוף, ההתזה והמשקל של טיפ טיפה, לכתוב בעברית ובאנגלית ולהוריד את הגופן בחינם.",
-        "Tip Tipa Variable · 2.010": "טיפ טיפה · 2.010",
+        "Tip Tipa Variable · 2.011": "טיפ טיפה · 2.011",
         "Font and specimen": "הגופן ודוגמאות",
         'href="specimen.html"': 'href="specimen-he.html"',
         "View specimen": "לדוגמאות הגופן",

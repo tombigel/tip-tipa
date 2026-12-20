@@ -5,7 +5,7 @@ import re
 
 DESIGNER = "תום ביגלאייזן"
 CREDIT = f"גופן של {DESIGNER}, שנוצר עם AI וקצת אובססיה לפרטים הקטנים."
-AXES = {"Wildness": "בלגן", "Drops": "טיפות", "Weight": "משקל"}
+AXES = {"Drip": "טפטוף", "Splatter": "התזה", "Weight": "משקל"}
 PRESETS = {
     "Gentle": "עדין", "Melt": "נמס", "Regular": "רגיל",
     "Wild": "מבולגן", "Splash": "שפריץ", "Bold": "שמן",
@@ -48,17 +48,17 @@ def home(html):
     html = translate(template(html, "index"), {
         "Tip Tipa Variable · טיפ טיפה — Tom Bigelajzen": f"טיפ טיפה · גופן משתנה — {DESIGNER}",
         "<bdi>Tom Bigelajzen</bdi>": f"<bdi>{DESIGNER}</bdi>",
-        "Try Tip Tipa Variable in English and Hebrew. Adjust Wildness, Drops and Weight and download the open-source font by Tom Bigelajzen.":
-            "כאן אפשר לשחק עם הבלגן, הטיפות והמשקל של טיפ טיפה, לכתוב בעברית ובאנגלית ולהוריד את הגופן בחינם.",
-        "Tip Tipa Variable · 2.009": "טיפ טיפה · 2.009",
+        "Try Tip Tipa Variable in English and Hebrew. Adjust Drip, Splatter and Weight and download the open-source font by Tom Bigelajzen.":
+            "כאן אפשר לשחק עם הטפטוף, ההתזה והמשקל של טיפ טיפה, לכתוב בעברית ובאנגלית ולהוריד את הגופן בחינם.",
+        "Tip Tipa Variable · 2.010": "טיפ טיפה · 2.010",
         "Font and specimen": "הגופן ודוגמאות",
         'href="specimen.html"': 'href="specimen-he.html"',
         "View specimen": "לדוגמאות הגופן",
         "Variable font presets": "סגנונות מוכנים",
         **{f">{key} ": f">{value} " for key, value in AXES.items()},
         **{f">{key}</button>": f">{value}</button>" for key, value in PRESETS.items()},
-        "Type in either sample. Wildness adds hanging drips. Raise Drops for detached droplets and splashes.":
-            "אפשר לכתוב בשתי הדוגמאות. ציר הבלגן מאריך את הטיפות התלויות. ציר הטיפות מוסיף טיפות נופלות ונתזים.",
+        "Type in either sample. Turn up Drip for more and longer drips. Splatter adds flying drops and splashes.":
+            "אפשר לכתוב בשתי הדוגמאות. ציר הטפטוף מאריך את הטיפות התלויות. ציר ההתזה מוסיף טיפות נופלות ונתזים.",
         "English sample": "דוגמה באנגלית",
         "Insert a symbol": "הוספת סמל",
         "Choose a spot in either sample first.": "קליק בטקסט, ואז קליק על הסמל.",
@@ -113,8 +113,8 @@ LABELS = {
     "124 ALTERNATES": "124 צורות חלופיות",
     "With calt enabled, even a single symbol can shed drops.":
         "כשהאפשרות לצורות חלופיות לפי ההקשר (calt) פעילה, גם סמל בודד יכול לטפטף.",
-    "Set Drops to zero to keep only the attached drips.":
-        "כדי להשאיר רק את הטיפות המחוברות לאותיות, מכוונים את ציר הטיפות לאפס.",
+    "Set Splatter to zero to keep only the attached drips.":
+        "כדי להשאיר רק את הטיפות המחוברות לאותיות, מכוונים את ציר ההתזה לאפס.",
     "Try the three sliders at tiptipa.tombigel.com": "אפשר לשחק עם שלושת הצירים באתר tiptipa.tombigel.com",
 }
 
@@ -123,7 +123,7 @@ def caption(s):
     if s.startswith("TIP TIPA VARIABLE"):
         parts = re.split(r" +/ +", s)
         if parts[1] == "AXIS STUDY":
-            parts[-1] = {"WILD": "בלגן", "DROP": "טיפות", "WGHT": "משקל"}[parts[-1]]
+            parts[-1] = {"WILD": "טפטוף", "DROP": "התזה", "WGHT": "משקל"}[parts[-1]]
         return "    /    ".join(["טיפ טיפה"] + [LABELS.get(t, t) for t in parts[1:]])
     if s.startswith(tuple(AXES)):
         for key, value in AXES.items():

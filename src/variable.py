@@ -17,8 +17,8 @@ from fontTools.ttLib.tables.ttProgram import Program
 HEBREW_SCALE = 690 / 760
 AXES = [
     ("wght", 250, 400, 700, "Weight"),
-    ("WILD", 0, 40, 100, "Wildness"),
-    ("DROP", 0, 60, 100, "Drops"),
+    ("WILD", 0, 40, 100, "Drip"),
+    ("DROP", 0, 60, 100, "Splatter"),
 ]
 from string import ascii_letters, digits
 from fontTools.varLib.models import VariationModel
@@ -331,7 +331,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
                 _, reach, size = custom[i]
                 length = reach * 8 * (0.55 + w * 0.01125)
                 radius = size * 8 * (1 + 0.12 * k + (w - 40) * 0.002)
-                # Secondary pulls grow out of the body as Wildness rises.
+                # Secondary pulls grow out of the body as Drip rises.
                 active = min(1, w / (40 if i == 1 else 50)) if i else 1
                 tip = start - 6 + active * (edge - length - start + 6)
                 radius = 3 + active * (radius - 3)
@@ -731,8 +731,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.009",
-            uniqueFontIdentifier="2.009;TBIG;TipTipaVariable-Regular",
+            version="Version 2.010",
+            uniqueFontIdentifier="2.010;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -758,7 +758,7 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.009
+    fb.font["head"].fontRevision = 2.010
     fb.setupFvar(
         AXES,
         [
@@ -781,7 +781,7 @@ def build():
                 [
                     ["Light", "Regular", "Bold"],
                     ["Gentle", "Regular", "Wild"],
-                    ["No Drops", "Regular", "Splash"],
+                    ["No Splatter", "Regular", "Splash"],
                 ],
             )
         ]

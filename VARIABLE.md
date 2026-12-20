@@ -1,6 +1,6 @@
 # Tip Tipa Variable · טיפ טיפה
 
-Version 2.009 by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
+Version 2.010 by Tom Bigelajzen, licensed under the SIL Open Font License 1.1.
 
 A typeface by Tom Bigelajzen, made with AI and a little obsession over details. Tom reviewed successive proofs and directed refinements to the Latin and Hebrew letterforms, spacing, kerning and the way the drips change across the three axes.
 
@@ -10,8 +10,8 @@ Install TipTipa-VF.ttf on desktop or use TipTipa-VF.woff2 on the web. The variab
 
 | Axis | Range | Default | Effect |
 | --- | --- | --- | --- |
-| WILD | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on most core letters and digits. Lowercase i and l grow two uneven drips. Aleph keeps its drips on the two feet. Lowercase e and f keep their openings clear and gain a second drip above 50. |
-| DROP | 0–100 | 60 | Zero suppresses detached drops. At 25 the original Wild pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
+| Drip (`WILD`) | 0–100 | 40 | One, two and three attached streams at 0, 50 and 100 on most core letters and digits. Lowercase i and l grow two uneven drips. Aleph keeps its drips on the two feet. Lowercase e and f keep their openings clear and gain a second drip above 50. |
+| Splatter (`DROP`) | 0–100 | 60 | Zero suppresses detached drops. At 25 the original Wild pattern returns. At 50 more letters shed drops, at 75 some grow a companion and at 100 clusters and occasional splashes appear. |
 | wght | 250–700 | 400 | Stroke thickness and spacing, with matching drip and droplet sizes. |
 
 Try CRAZY and טיפה משוגע with contextual alternates enabled. The original 33 alternates expand to 89 across Latin, Hebrew and digits at higher settings. Frequency depends on the text and the calt feature. Apps that disable calt will show no detached drops. Dots, punctuation and accents can still be separate parts.
@@ -56,7 +56,7 @@ The remaining designs use the Unicode Private Use Area. Choose Tip Tipa Variable
 
 The thin iron (U+F8E0) stays fixed. The solid and hollow water drops (U+F8E6 and U+F8E7) vary only in weight. The other 35 symbols, including the rounded iron (U+F8ED), respond to all three axes.
 
-Weight changes stroke thickness. Wildness grows attached streams. With contextual alternates enabled, Drops adds detached droplets even to an isolated symbol. Consecutive symbols alternate between shedding and retaining their drops. For a single connected symbol, set Drops to zero, union the outlines and verify the narrowest joins at print size.
+Weight changes stroke thickness. Drip grows attached streams. With contextual alternates enabled, Splatter adds detached droplets even to an isolated symbol. Consecutive symbols alternate between shedding and retaining their drops. For a single connected symbol, set Splatter to zero, union the outlines and verify the narrowest joins at print size.
 
 ## Building
 

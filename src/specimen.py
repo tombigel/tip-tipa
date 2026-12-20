@@ -42,7 +42,7 @@ def fonts(axes):
 pdfmetrics.registerFont(PDFTrueType("VeraBold", "VeraBd.ttf"))
 W, H = 650, 930
 c = Canvas(str(root / "Tip-Tipa-Specimen.pdf"), pagesize=(W, H), pageCompression=1)
-c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.009")
+c.setTitle("Tip Tipa Variable · טיפ טיפה · 2.010")
 c.setAuthor("Tom Bigelajzen")
 ink = "#241733"
 cream = "#FFF6E3"
@@ -180,7 +180,7 @@ def pair(y, axes, color):
     show(HEBREW, 34, y + 99, 26, color, 582, axes, align=1)
 
 
-start(1, ink, cream, "2.009")
+start(1, ink, cream, "2.010")
 show("Tip Tipa", 30, 177, 122, lime, 590, presets["Wild"], align=0.5)
 show("טיפ טיפה", 30, 344, 117, blue, 590, presets["Splash"], align=0.5)
 text(34, 441, "ONE VARIABLE FONT     /     LATIN + HEBREW", cream, 13)
@@ -201,7 +201,7 @@ for i, (title, axes) in enumerate(
     text(
         616,
         y + 25,
-        "Wildness %d     /     Drops %d     /     Weight %d" % axes,
+        "Drip %d     /     Splatter %d     /     Weight %d" % axes,
         cream,
         10,
         True,
@@ -213,13 +213,13 @@ c.showPage()
 for i, (title, values, base, caption) in enumerate(
     [
         (
-            "Wildness",
+            "Drip",
             [0, 25, 50, 75, 100],
             (40, 0, 400),
             "Watch the attached drips grow from one to three on most core letters.",
         ),
         (
-            "Drops",
+            "Splatter",
             [0, 25, 50, 75, 100],
             (40, 60, 400),
             "Contextual alternates add scattered drops, pairs and occasional splashes.",
@@ -240,7 +240,7 @@ for i, (title, values, base, caption) in enumerate(
         104,
         "   /   ".join(
             f"{label} {v}"
-            for j, (label, v) in enumerate(zip(["Wildness", "Drops", "Weight"], base))
+            for j, (label, v) in enumerate(zip(["Drip", "Splatter", "Weight"], base))
             if i != j
         ),
         cream,
@@ -335,7 +335,7 @@ grid([cm[k] for k in latin], 235, 15, 49, 27, presets["Regular"], ink)
 c.showPage()
 
 start(8, ink, cream, "Contextual alternates")
-show("Drops", 30, 139, 82, blue, 397, presets["Splash"])
+show("Splatter", 30, 139, 82, blue, 397, presets["Splash"])
 text(616, 106, "124 ALTERNATES", cream, 12, True)
 text(
     34,
@@ -344,7 +344,7 @@ text(
     cream,
     13,
 )
-text(34, 239, "Set Drops to zero to keep only the attached drips.", cream, 13)
+text(34, 239, "Set Splatter to zero to keep only the attached drips.", cream, 13)
 rule(263, cream)
 alts = [cm[k] + ".drop" for k in sorted(cm) if cm[k] + ".drop" in tt.getGlyphOrder()]
 assert len(alts) == 124

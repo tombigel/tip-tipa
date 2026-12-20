@@ -10,8 +10,8 @@ sections = []  # Each entry contains English and Hebrew markup pairs.
 contents = []
 sheets = [
     ("cover", "Overview"),
-    ("wildness", "Wildness"),
-    ("drops", "Drops"),
+    ("wildness", "Drip"),
+    ("drops", "Splatter"),
     ("weight", "Weight"),
     ("presets", "Presets"),
     ("characters", "Characters"),
@@ -103,8 +103,8 @@ def link(y1, y2, axes=None):
     if axes:
         wild, drop, weight = axes
         url += f"?wild={wild}&amp;drop={drop}&amp;weight={weight}"
-        localized = f"לניסיון עם בלגן {wild}, טיפות {drop}, משקל {weight}"
-        title = f"Try Wildness {wild}, Drops {drop}, Weight {weight}"
+        localized = f"לניסיון עם טפטוף {wild}, התזה {drop}, משקל {weight}"
+        title = f"Try Drip {wild}, Splatter {drop}, Weight {weight}"
     width = 582 if axes else 238
     rect = f'<rect x="34" y="{y1}" width="{width}" height="{y2-y1}" rx="4"/>'
     he_url = url.replace("index.html", "index-he.html")

@@ -10,8 +10,8 @@ sections = []  # Each entry contains English and Hebrew markup pairs.
 contents = []
 sheets = [
     ("cover", "Overview"),
-    ("wildness", "Drip"),
-    ("drops", "Splatter"),
+    ("drip", "Drip"),
+    ("splatter", "Splatter"),
     ("weight", "Weight"),
     ("presets", "Presets"),
     ("characters", "Characters"),
@@ -70,7 +70,7 @@ def track(x, y, width, fraction, color, base):
 
 
 def sample(s, x, y, scale, color, axes, on, gs, names, advance):
-    wild, drop, weight = axes
+    drip, drop, weight = axes
     if names and (names[0].endswith(".drop") or s == "\u00ad"):
         # Browsers hide soft hyphens and cannot shape isolated alternates.
         label = "Soft hyphen" if s == "\u00ad" else f"{s} alternate"
@@ -86,7 +86,7 @@ def sample(s, x, y, scale, color, axes, on, gs, names, advance):
     lang = 'lang="he" direction="rtl"' if rtl else 'lang="en"'
     if rtl:
         x += advance * scale
-    style = f"font-variation-settings:'WILD' {wild},'DROP' {drop},'wght' {weight};font-feature-settings:'calt' {int(on)}"
+    style = f"font-variation-settings:'DRIP' {drip},'SPLT' {drop},'wght' {weight};font-feature-settings:'calt' {int(on)}"
     markup = (
         f'<text class="tip" {lang} x="{x:g}" y="{y}" font-size="{scale*1000:g}" fill="{color}" style="{style}">{escape(s)}</text>'
     )
@@ -101,10 +101,10 @@ def link(y1, y2, axes=None):
     localized = "לנסות את טיפ טיפה"
     title = "Try Tip Tipa"
     if axes:
-        wild, drop, weight = axes
-        url += f"?wild={wild}&amp;drop={drop}&amp;weight={weight}"
-        localized = f"לניסיון עם טפטוף {wild}, התזה {drop}, משקל {weight}"
-        title = f"Try Drip {wild}, Splatter {drop}, Weight {weight}"
+        drip, drop, weight = axes
+        url += f"?drip={drip}&amp;splatter={drop}&amp;weight={weight}"
+        localized = f"לניסיון עם טפטוף {drip}, התזה {drop}, משקל {weight}"
+        title = f"Try Drip {drip}, Splatter {drop}, Weight {weight}"
     width = 582 if axes else 238
     rect = f'<rect x="34" y="{y1}" width="{width}" height="{y2-y1}" rx="4"/>'
     he_url = url.replace("index.html", "index-he.html")

@@ -50,7 +50,7 @@ def home(html):
         "<bdi>Tom Bigelajzen</bdi>": f"<bdi>{DESIGNER}</bdi>",
         "Try Tip Tipa Variable in English and Hebrew. Adjust Drip, Splatter and Weight and download the open-source font by Tom Bigelajzen.":
             "כאן אפשר לשחק עם הטפטוף, ההתזה והמשקל של טיפ טיפה, לכתוב בעברית ובאנגלית ולהוריד את הגופן בחינם.",
-        "Tip Tipa Variable · 2.011": "טיפ טיפה · 2.011",
+        "Tip Tipa Variable · 2.012": "טיפ טיפה · 2.012",
         "Font and specimen": "הגופן ודוגמאות",
         'href="specimen.html"': 'href="specimen-he.html"',
         "View specimen": "לדוגמאות הגופן",
@@ -123,7 +123,7 @@ def caption(s):
     if s.startswith("TIP TIPA VARIABLE"):
         parts = re.split(r" +/ +", s)
         if parts[1] == "AXIS STUDY":
-            parts[-1] = {"WILD": "טפטוף", "DROP": "התזה", "WGHT": "משקל"}[parts[-1]]
+            parts[-1] = {"DRIP": "טפטוף", "SPLT": "התזה", "WGHT": "משקל"}[parts[-1]]
         return "    /    ".join(["טיפ טיפה"] + [LABELS.get(t, t) for t in parts[1:]])
     if s.startswith(tuple(AXES)):
         for key, value in AXES.items():

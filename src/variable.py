@@ -17,8 +17,8 @@ from fontTools.ttLib.tables.ttProgram import Program
 HEBREW_SCALE = 690 / 760
 AXES = [
     ("wght", 250, 400, 700, "Weight"),
-    ("WILD", 0, 40, 100, "Drip"),
-    ("DROP", 0, 60, 100, "Splatter"),
+    ("DRIP", 0, 40, 100, "Drip"),
+    ("SPLT", 0, 60, 100, "Splatter"),
 ]
 from string import ascii_letters, digits
 from fontTools.varLib.models import VariationModel
@@ -376,7 +376,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
         return round(x), low
 
     # A separate seed keeps the attached streams unchanged. Gaps are measured
-    # down from the lowest ink so each trail follows its letter as WILD changes.
+    # down from the lowest ink so each trail follows its letter as DRIP changes.
     rain = Random(11731 + seed)
     home = origin(40, 0)[0]
     side = rain.choice((-1, 1))
@@ -542,7 +542,7 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
             (x / max(0.35, x * x + y * y), y / max(0.35, x * x + y * y))
             for x, y in normals
         ]
-    # Independent WILD and DROP masters share a weight correction at each knot.
+    # Independent DRIP and SPLT masters share a weight correction at each knot.
     # Keeping the point order fixed lets the streams retract into the body.
     if sites or alt:
         samples = []
@@ -557,14 +557,14 @@ def make(p, anchors, alt, advance, amount, bold_limit, c, guides, offset):
                         tag: value
                         for tag, value in [
                             ("wght", k),
-                            ("WILD", (w - 40) / (40 if w < 40 else 60)),
-                            ("DROP", (d - 60) / (60 if d < 60 else 40)),
+                            ("DRIP", (w - 40) / (40 if w < 40 else 60)),
+                            ("SPLT", (d - 60) / (60 if d < 60 else 40)),
                         ]
                         if value
                     }
                 )
                 samples.append(decoration(w, d, k))
-        model = VariationModel(locations, axisOrder=["wght", "WILD", "DROP"])
+        model = VariationModel(locations, axisOrder=["wght", "DRIP", "SPLT"])
         deltas = []
         for index, weights in enumerate(model.deltaWeights):
             diff = [list(pt) for pt in samples[model.reverseMapping[index]]]
@@ -731,8 +731,8 @@ def build():
             styleName="Regular",
             fullName="Tip Tipa Variable Regular",
             psName="TipTipaVariable-Regular",
-            version="Version 2.011",
-            uniqueFontIdentifier="2.011;TBIG;TipTipaVariable-Regular",
+            version="Version 2.012",
+            uniqueFontIdentifier="2.012;TBIG;TipTipaVariable-Regular",
             designer=b.AUTHOR,
             manufacturer=b.AUTHOR,
             designerURL="https://tombigel.com/",
@@ -758,11 +758,11 @@ def build():
         achVendID="TBIG",
     )
     fb.setupPost()
-    fb.font["head"].fontRevision = 2.011
+    fb.font["head"].fontRevision = 2.012
     fb.setupFvar(
         AXES,
         [
-            dict(stylename=n, location=dict(wght=w, WILD=a, DROP=d))
+            dict(stylename=n, location=dict(wght=w, DRIP=a, SPLT=d))
             for n, w, a, d in STYLES
         ],
     )
@@ -806,7 +806,7 @@ def build():
     ]
     rules = []
     # Symbols run first at every positive density, followed by Sparse,
-    # Medium and Dense as the DROP axis increases.
+    # Medium and Dense as the SPLT axis increases.
     for lo, hi, n in [(-1, -1, 0), (-1, -0.34, 2), (0.625, 1, 4)]:
         records = []
         for i, feature in entries:

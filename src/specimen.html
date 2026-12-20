@@ -6,9 +6,9 @@
 <link rel="alternate" hreflang="he" href="specimen-he.html">
 <script src="language.js"></script>
 <link rel="icon" href="favicon.svg">
-<link rel="preload" href="TipTipa-VF.woff2?v=2.011" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="TipTipa-VF.woff2?v=2.012" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.011) format("woff2");font-weight:250 700;font-display:swap}
+@font-face{font-family:Tip;src:url(TipTipa-VF.woff2?v=2.012) format("woff2");font-weight:250 700;font-display:swap}
 *{box-sizing:border-box}
 body{background:#191022;color:#fff6e3;width:min(96%,1440px);margin:auto;font:1rem/1.5 system-ui,sans-serif}
 footer,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:1rem;justify-content:space-between}
@@ -60,6 +60,8 @@ svg a:hover rect,svg a:focus-visible rect{stroke:currentColor;fill:currentColor;
 </main>
 <footer><a href="#top">Back to top ↑</a><a href="index.html">Try the font</a><a href="Tip-Tipa-Variable.zip" download>Download TTF + WOFF2 ↓</a><a href="Tip-Tipa-Specimen.pdf" download>Download PDF ↓</a></footer>
 <script>
+const previousSections = {'#wildness': '#drip', '#drops': '#splatter'};
+if (previousSections[location.hash]) location.replace(previousSections[location.hash]);
 function keepSection() {
   document.querySelector('.language').hash = location.hash;
 }

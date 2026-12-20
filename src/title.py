@@ -16,7 +16,7 @@ for lang, name in [("en", "Tip Tipa"), ("he", "טיפ טיפה")]:
         [
             "hb-view",
             root / "TipTipa-VF.ttf",
-            "--variations=wght=400,WILD=100,DROP=80",
+            "--variations=wght=400,DRIP=100,SPLT=80",
             "--text=" + name,
             "--features=kern=1,calt=1",
             # Keep both scripts at one scale with the baseline at y=405.

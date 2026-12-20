@@ -31,7 +31,7 @@ def check_heights(vf):
     names += [name + ".drop" for name in names if name + ".drop" in vf["glyf"]]
 
     def tops(w):
-        gs = vf.getGlyphSet(location=dict(wght=w, WILD=40, DROP=60))
+        gs = vf.getGlyphSet(location=dict(wght=w, DRIP=40, SPLT=60))
         for name in names:
             pen = BoundsPen(gs)
             gs[name].draw(pen)
@@ -56,17 +56,17 @@ def check_symbols(vf, font):
 
     for c in ornaments.LIQUID:
         n = cmap[ord(c)]
-        assert axes(n) == {"wght", "WILD"}, n
-        assert axes(n + ".drop") == {"wght", "WILD", "DROP"}, n
+        assert axes(n) == {"wght", "DRIP"}, n
+        assert axes(n + ".drop") == {"wght", "DRIP", "SPLT"}, n
         for d in [0, 25, 50, 75, 100]:
-            loc = dict(DROP=d)
+            loc = dict(SPLT=d)
             assert shape(font, c, loc) == [n + ".drop" if d else n], (c, d)
             assert shape(font, c, loc, False) == [n]
-        assert shape(font, c * 3, dict(DROP=60)) == [n + ".drop", n, n + ".drop"]
+        assert shape(font, c * 3, dict(SPLT=60)) == [n + ".drop", n, n + ".drop"]
     for c in ornaments.CLEAN_DROPS + chr(b.IRON):
         n = cmap[ord(c)]
         assert axes(n) == (set() if ord(c) == b.IRON else {"wght"})
-        assert shape(font, c, dict(DROP=100)) == [n]
+        assert shape(font, c, dict(SPLT=100)) == [n]
 
 
 def check_symbol_spacing(vf, font):
@@ -79,7 +79,7 @@ def check_symbol_spacing(vf, font):
         name = cmap[ord(c)]
         assert vf["hmtx"][name][0] == vf["hmtx"][name + ".drop"][0]
     for d in (0, 100):
-        font.set_variations({"DROP": d})
+        font.set_variations({"SPLT": d})
         for text, rtl in [("L♥", False), ("△T", False), ("ג♡", True), ("♥ג", True)]:
             buf = hb.Buffer()
             buf.add_str(text)
@@ -112,7 +112,7 @@ def check():
         check_symbol_spacing(vf, font)
         for text in ["CRAZY", "טיפה משוגע"]:
             for d in [0, 60, 100]:
-                loc = dict(DROP=d)
+                loc = dict(SPLT=d)
                 names = shape(font, text, loc)
                 assert any(n.endswith(".drop") for n in names) == bool(d)
                 assert not any(
@@ -120,10 +120,10 @@ def check():
                 )
         old = hb.Font(hb.Face((b.OUT / "TipTipa-Wild.otf").read_bytes()))
         for text in ["Crazy Drops", "טיפה משוגע", "CRAZY", "0123456789"]:
-            assert shape(font, text, {"DROP": 25}) == shape(old, text, {})
+            assert shape(font, text, {"SPLT": 25}) == shape(old, text, {})
         for text in ["Crazy Drops", "טיפה משוגע"]:
             amounts = [
-                sum(n.endswith(".drop") for n in shape(font, text, {"DROP": d}))
+                sum(n.endswith(".drop") for n in shape(font, text, {"SPLT": d}))
                 for d in (0, 25, 50, 75, 100)
             ]
             print(text, amounts)
@@ -135,7 +135,7 @@ def check():
         (565, 75, 92),
     ]
     for w, a, d in locations:
-        inst = instantiateVariableFont(vf, dict(wght=w, WILD=a, DROP=d))
+        inst = instantiateVariableFont(vf, dict(wght=w, DRIP=a, SPLT=d))
         glyf = inst["glyf"]
         gs = inst.getGlyphSet()
 
